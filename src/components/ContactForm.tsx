@@ -5,7 +5,13 @@ import { portfolioData } from "../data/portfolioData";
 // Put your form's ID (the part after /f/ in its endpoint) in VITE_FORMSPREE_ID — in a .env file
 // locally and in the Vercel project's environment variables — or straight into FALLBACK_ID below.
 const FALLBACK_ID = "";
-const FORM_ID = (import.meta.env.VITE_FORMSPREE_ID as string | undefined) || FALLBACK_ID;
+// accepts just the ID ("abcdwxyz") or the whole endpoint pasted in ("https://formspree.io/f/abcdwxyz")
+const FORM_ID = ((import.meta.env.VITE_FORMSPREE_ID as string | undefined) || FALLBACK_ID)
+  .trim()
+  .replace(/^["']|["']$/g, "")
+  .replace(/^.*\/f\//, "")
+  .replace(/\/+$/, "");
+const ENDPOINT = FORM_ID ? `https://formspree.io/f/${FORM_ID}` : undefined;
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -25,7 +31,7 @@ export default function ContactForm() {
     setStatus("sending");
     setError("");
     try {
-      const res = await fetch(`https://formspree.io/f/${FORM_ID}`, {
+      const res = await fetch(ENDPOINT!, {
         method: "POST",
         body: new FormData(form),
         headers: { Accept: "application/json" },
@@ -39,9 +45,12 @@ export default function ContactForm() {
         setStatus("error");
         setError(msg || `Something went wrong. Please try again, or email me at ${email}.`);
       }
-    } catch {
-      setStatus("error");
-      setError(`Couldn't reach the server. Please try again, or email me at ${email}.`);
+    } catch (err) {
+      // The request never got out (often an ad blocker or privacy shield blocking formspree.io).
+      // Fall back to a plain form post: the browser sends it as a normal page visit and shows
+      // Formspree's confirmation page, which most blockers let through.
+      console.warn("Formspree request failed, sending as a normal form post instead:", err);
+      form.submit();
     }
   };
 
@@ -62,7 +71,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4" noValidate={false}>
+    <form onSubmit={onSubmit} action={ENDPOINT} method="POST" className="grid grid-cols-1 sm:grid-cols-2 gap-4" noValidate={false}>
       <input type="hidden" name="_subject" value="New message from your portfolio" />
       {/* honeypot: bots fill this, people never see it */}
       <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
