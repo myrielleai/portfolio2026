@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowLeft, Menu, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import { portfolioData } from "../data/portfolioData";
 import { scrollToSection } from "../utils/scrollTo";
@@ -44,6 +44,17 @@ export default function Navbar() {
     { label: "CERTIFICATES", href: "#certifications" },
   ];
 
+  // On the works and certificates pages the pill also gets a Back button
+  const path = window.location.pathname.replace(/\/$/, "");
+  const onSubpage = path.endsWith("/works") || path.endsWith("/certificates");
+  const goBack = () => {
+    // back to the section you came from if you opened the page from the home page, otherwise home
+    let fromHome = false;
+    try { fromHome = !!sessionStorage.getItem("return-to"); } catch { /* no storage */ }
+    if (fromHome && window.history.length > 1) window.history.back();
+    else window.history.pushState({}, "", "/");
+  };
+
   const go = (href: string) => (e: React.MouseEvent) => {
     e.preventDefault();
     setIsOpen(false);
@@ -62,7 +73,17 @@ export default function Navbar() {
               : "border-[var(--border)]/70 shadow-none"
           }`}
         >
-          <div className="flex items-center gap-2 sm:gap-6 py-1.5 pl-5 pr-1.5">
+          <div className={`flex items-center gap-2 sm:gap-6 py-1.5 pr-1.5 ${onSubpage ? "pl-1.5" : "pl-5"}`}>
+            {onSubpage && (
+              <button
+                onClick={goBack}
+                aria-label="Back"
+                className="group inline-flex items-center gap-1.5 h-10 pl-2.5 pr-3 rounded-xl border border-[var(--border)] bg-[var(--surface)]/60 font-mono text-xs font-semibold tracking-widest text-[var(--text-muted)] hover:text-[var(--heading)] hover:border-[var(--border-strong)] transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                <span className="hidden sm:inline">BACK</span>
+              </button>
+            )}
             {/* the name, as on the original site */}
             <a
               href="#"
@@ -92,7 +113,7 @@ export default function Navbar() {
             <a
               href="#get-in-touch"
               onClick={go("#get-in-touch")}
-              className="group ml-auto md:ml-0 inline-flex items-center gap-2.5 h-10 pl-4 pr-2.5 rounded-xl bg-[#18171f] text-[#f8f5ef] text-[15px] font-medium border border-white/10 hover:-translate-y-px transition-transform whitespace-nowrap"
+              className="group ml-auto md:ml-0 inline-flex items-center gap-2.5 h-10 pl-4 pr-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-[15px] font-medium shadow-[0_8px_22px_-8px_var(--accent)] hover:-translate-y-px hover:shadow-[0_12px_28px_-8px_var(--accent)] transition-[transform,box-shadow] whitespace-nowrap"
             >
               Get in touch
               <span className="w-[18px] h-[18px] rounded-full grid place-items-center bg-white/20 transition-transform duration-300 group-hover:translate-x-0.5">
@@ -127,7 +148,7 @@ export default function Navbar() {
 
       {/* Live local time, top right */}
       <div
-        className={`hidden lg:flex fixed top-7 right-6 z-50 items-center gap-2 text-[13px] font-semibold pointer-events-none transition-[color,transform,opacity] duration-500 ${hidden ? "-translate-y-16 opacity-0" : ""} ${overHero ? "text-[#f8f5ef] [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]" : "text-[var(--heading)]"}`}
+        className={`hidden ${onSubpage ? "xl:flex" : "lg:flex"} fixed top-7 right-6 z-50 items-center gap-2 text-[13px] font-semibold pointer-events-none transition-[color,transform,opacity] duration-500 ${hidden ? "-translate-y-16 opacity-0" : ""} ${overHero ? "text-[#f8f5ef] [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]" : "text-[var(--heading)]"}`}
         aria-label={`Local time in Makati, Philippines: ${time}`}
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="7" cy="7" r="5.5" /><path d="M7 4v3l2 1.5" /></svg>
