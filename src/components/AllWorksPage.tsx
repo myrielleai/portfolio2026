@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
+import { ArrowUpRight } from "lucide-react";
+import Navbar from "./Navbar";
 import { GithubIcon } from "./Icons";
 import { worksCategories, type WorkItem } from "../data/worksData";
 import ArchiveFooter from "./ArchiveFooter";
@@ -233,44 +233,16 @@ function WorksFooterSection() {
 }
 
 export default function AllWorksPage({ ready = true }: { ready?: boolean }) {
-  const handleBackToHome = () => {
-    window.history.pushState({}, "", "/");
-  };
-
   return (
     <div
       className="min-h-screen w-full font-sans selection:bg-purple-600 selection:text-white antialiased transition-colors duration-300 flex flex-col relative overflow-x-clip bg-[var(--bg)] text-[var(--text)]"
       style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
     >
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-50 w-full px-4 sm:px-6 lg:px-12 pt-4 pointer-events-none">
-        <div className="max-w-7xl mx-auto rounded-2xl border border-[var(--border)] bg-[var(--scrim)] backdrop-blur-md shadow-sm transition-all duration-300 pointer-events-auto overflow-hidden">
-          <div className="px-6 lg:px-8 h-16 flex items-center justify-between">
-            
-            {/* Left: Back to Home & Title */}
-            <div className="flex items-center gap-4 sm:gap-6">
-              <button
-                onClick={handleBackToHome}
-                className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[var(--text-muted)] hover:text-[var(--heading)] px-3 py-1.5 rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface-muted)] transition-all duration-200 group"
-              >
-                <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-200" />
-                <span>HOME</span>
-              </button>
-              <span className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[var(--heading)]">
-                works archive
-              </span>
-            </div>
-
-            {/* Right: Theme Toggle */}
-            <div className="flex items-center gap-3 sm:gap-4">
-              <ThemeToggle />
-            </div>
-          </div>
-        </div>
-      </header>
+      {/* Same floating navbar as the home page */}
+      <Navbar />
 
       {/* Main Content Area */}
-      <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-12 py-10 lg:py-14 flex flex-col justify-start relative z-10 bg-[var(--bg)]">
+      <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-12 pt-28 pb-10 lg:pt-32 lg:pb-14 flex flex-col justify-start relative z-10 bg-[var(--bg)]">
         
         {/* Page Intro Header - Big PROJECTS matching navbar length */}
         <div className="mb-8 lg:mb-12 w-full flex items-center justify-between font-display font-black text-[120px] sm:text-[150px] md:text-[186px] lg:text-[200px] xl:text-[220px] leading-none text-[var(--heading)] uppercase select-none tracking-tight">

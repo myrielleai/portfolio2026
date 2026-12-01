@@ -163,7 +163,7 @@ export default function CreationAdamFooterBg({
             willChange: "transform",
           }}
         >
-          <img
+          <img loading="lazy"
             ref={godRef}
             src="/god-layer.webp"
             alt=""
@@ -172,7 +172,7 @@ export default function CreationAdamFooterBg({
             className="absolute"
             style={{ left: "43.89%", top: "0%", width: "56.11%", height: "100%", willChange: "transform" }}
           />
-          <img
+          <img loading="lazy"
             ref={adamRef}
             src="/adam-layer.webp"
             alt=""

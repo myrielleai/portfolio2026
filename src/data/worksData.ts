@@ -76,6 +76,7 @@ export const worksCategories: WorkCategory[] = [
           "First working model fine-tuned from Qwen2.5-3B",
           "More models in training, to benchmark and pick the best assistant",
         ],
+        demoUrl: "https://ate-tala.streamlit.app/",
         date: "2026 – Present",
         inProgress: true,
         category: "ai"
@@ -88,6 +89,27 @@ export const worksCategories: WorkCategory[] = [
     title: "Websites",
     description: "Full-stack web apps, cloud backends and interactive sites.",
     items: [
+      {
+        id: "web-roomme",
+        title: "RoomMe",
+        subtitle: "Student Housing Platform",
+        description: "A student housing platform for Metro Manila. Students pick their school and see rooms they can walk to, with the walking route worked out, then chat with the landlord, apply and pay with receipts tracked. I rebuilt it from a group project and added real-time chat, maps and email.",
+        tags: ["JavaScript", "Express", "Socket.io", "SQLite / Turso", "Leaflet", "Resend"],
+        image: "/roomme.webp",
+        pitch: "Rooms you can walk to class from.",
+        role: "Full-stack developer & designer · rebuilt from a group project",
+        highlights: [
+          "Pick your school to see rooms sorted by walking time, with the route on a map",
+          "Real-time chat with typing indicators and live notifications (Socket.io)",
+          "OTP sign-up and email notifications (Resend)",
+          "Applications, contracts and rent receipts in one place",
+          "Frontend on Vercel, API on Render, database on Turso",
+        ],
+        demoUrl: "https://roomme-eta.vercel.app",
+        githubUrl: "https://github.com/myrielleai/roomme",
+        date: "2026",
+        category: "websites"
+      },
       {
         id: "web-6",
         title: "Sphera",

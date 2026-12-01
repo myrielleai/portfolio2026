@@ -646,7 +646,7 @@ export default function UnseenProjectsShowcase({
 
                 {activeItem.image && (
                   <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden border border-zinc-200 mb-6 bg-zinc-50">
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={activeItem.image}
                       alt={activeItem.title}
                       className="w-full h-full object-cover"

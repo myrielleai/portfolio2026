@@ -173,8 +173,10 @@ uniform float uD;
 uniform float uVolR;
 uniform float uCalm;   // 0 = streaming, 1 = settled into a slow drift that fills the view
 uniform float uAspect;
+uniform float uFlower; // 0 = free drift, 1 = gathered into a flower above "I build with both."
 varying float vA;
 varying float vW;
+varying float vK;      // which part of the flower: 0 petal, 1 centre, 2 stem/leaf
 void main() {
   // drifting out of the gap between the fingertips
   float ph = fract(uTime * (0.035 + aRand.y * 0.05) + aRand.z);
@@ -211,11 +213,59 @@ void main() {
   aC = min(1.0, aC * 1.7);
   float c = uCalm * uCalm * (3.0 - 2.0 * uCalm);
   vec3 p = mix(mix(pE, pV, b), pC, c);
+
+  // The flower: most of the dust gathers into one bloom with a stem and two leaves, centred a
+  // third of the way down the screen; a few motes keep drifting round it.
+  float dF = uD * 0.4;
+  float hF = dF * 0.3443 * 1.08;          // half the screen height at that depth
+  float R = hF * 0.22;                    // petal radius
+  vec2 fc = vec2(uGap.x, uGap.y + hF * 0.42);
+  float k = fract(aRand.x * 3.71 + aRand.w * 1.37);
+  float t = fract(aRand.z * 7.13 + aRand.y * 2.9);
+  float u = fract(aRand.y * 5.37 + aRand.x * 9.1);
+  float sway = sin(uTime * 0.6) * 0.04;
+  vec2 fp;
+  float part = 0.0;
+  if (k < 0.62) {                         // six petals
+    float th = t * 6.2832 + uTime * 0.05;
+    float rim = R * (0.38 + 0.62 * pow(abs(cos(3.0 * th)), 0.7));
+    float rr2 = rim * sqrt(u) * (0.25 + 0.75 * step(0.18, u));
+    fp = vec2(cos(th), sin(th)) * max(rr2, R * 0.2 * u);
+  } else if (k < 0.72) {                  // centre
+    float th = t * 6.2832;
+    fp = vec2(cos(th), sin(th)) * R * 0.2 * sqrt(u);
+    part = 1.0;
+  } else if (k < 0.84) {                  // stem, curving gently
+    float s = t;
+    fp = vec2(sin(s * 2.4 + sway * 8.0) * R * 0.12, -R * 0.75 - s * R * 1.9);
+    fp.x += (u - 0.5) * R * 0.05;
+    part = 2.0;
+  } else {                                // two leaves on the stem
+    float side = step(0.5, u) * 2.0 - 1.0;
+    float s = t;
+    float wdt = sin(s * 3.14159) * R * 0.28 * (fract(u * 7.3) - 0.5) * 2.0;
+    vec2 base = vec2(sin(1.2) * R * 0.12, -R * 1.55 - step(0.0, side) * R * 0.4);
+    vec2 dir = normalize(vec2(side * 1.0, 0.55));
+    vec2 nrm = vec2(-dir.y, dir.x);
+    fp = base + dir * s * R * 0.85 + nrm * wdt;
+    part = 2.0;
+  }
+  // a gentle sway from the base of the stem, and a soft shimmer so it still feels like dust
+  float lift = (fp.y + R * 2.7) / (R * 3.7);
+  fp.x += sway * R * 3.0 * lift;
+  fp += vec2(sin(uTime * 0.9 + aRand.z * 40.0), cos(uTime * 0.7 + aRand.x * 30.0)) * R * 0.025;
+  vec3 pF = vec3(fc + fp, uCamZ - dF + (aRand.w - 0.5) * R * 0.3);
+  // each mote leaves for the flower at its own moment; about one in seven stays loose
+  float keep = step(fract(aRand.y * 9.13 + aRand.w * 2.3), 0.86);
+  float fl = clamp(uFlower * 1.5 - fract(aRand.x * 4.7) * 0.5, 0.0, 1.0) * keep;
+  fl = fl * fl * (3.0 - 2.0 * fl);
+  p = mix(p, pF, fl);
+  vK = part * fl;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   float att = clamp(uD / max(-mv.z, 1.0), 0.9, 9.0);
-  gl_PointSize = (1.0 + aRand.w * 3.0) * uDpr * mix(mix(1.0, att, b), clamp(uD * 0.5 / dC, 1.0, 2.6), c);
-  vA = mix(mix(aE, aV, b), aC, c);
+  gl_PointSize = (1.0 + aRand.w * 3.0) * uDpr * mix(mix(mix(1.0, att, b), clamp(uD * 0.5 / dC, 1.0, 2.6), c), 1.25, fl);
+  vA = mix(mix(mix(aE, aV, b), aC, c), 0.75 + 0.25 * aRand.w, fl);
   vW = aRand.w;
 }
 `;
@@ -225,11 +275,15 @@ uniform vec3 uCore;
 uniform float uOpacity;
 varying float vA;
 varying float vW;
+varying float vK;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   if (d > 0.5) discard;
   float a = 1.0 - smoothstep(0.1, 0.5, d);
-  gl_FragColor = vec4(mix(uColor, uCore, step(0.85, vW)), a * vA * uOpacity);
+  vec3 col = mix(uColor, uCore, step(0.85, vW));
+  col = mix(col, vec3(1.0, 0.82, 0.55), clamp(vK, 0.0, 1.0) * clamp(2.0 - vK, 0.0, 1.0)); // warm centre
+  col = mix(col, vec3(0.62, 0.86, 0.6), clamp(vK - 1.0, 0.0, 1.0));                      // green stem and leaves
+  gl_FragColor = vec4(col, a * vA * uOpacity);
 }
 `;
 
@@ -250,6 +304,12 @@ uniform vec3 uBg;
 uniform vec3 uNeb;
 uniform vec3 uFil;
 uniform vec3 uCore;
+uniform sampler2D uPhoto;  // the blurred hero photo, drawn as the backdrop (cover-fitted)
+uniform float uPhotoAspect;
+uniform float uHasPhoto;
+uniform vec2 uHead;        // the head's spot in the photo (texture coords): the zoom closes in on it
+uniform float uPhotoZoom;  // 1 at rest, grows as you scroll
+uniform vec2 uPan;         // slides the photo so the head drifts to the centre as the camera flies in
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
   for (int i = 0; i < 4; i++) { v += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; }
@@ -279,8 +339,17 @@ void main() {
   vec2 pc = p - uCorePath;
   float core = exp(-dot(pc, pc) * mix(900.0, 70.0, uGlow * uGlow));
   float breathe = 0.92 + 0.08 * sin(uTime * 0.8);
-  vec3 col = mix(uBg, uNeb, clamp(halo * (0.45 + 0.75 * n), 0.0, 1.0));
-  col = mix(col, uFil, clamp(fil * halo * (0.55 + 0.35 * uGlow), 0.0, 1.0));
+  // backdrop: the photo, cover-fitted, slowly drifting and dimmed a touch as the camera flies in
+  vec2 uv = gl_FragCoord.xy / uRes;
+  float sa = uRes.x / uRes.y;
+  vec2 sc = sa > uPhotoAspect ? vec2(1.0, uPhotoAspect / sa) : vec2(sa / uPhotoAspect, 1.0);
+  vec2 puv = (uv + uPan - 0.5) * sc * 0.96 + 0.5;
+  puv = uHead + (puv - uHead) / uPhotoZoom; // scrolling zooms into the photo, towards the head
+  puv += vec2(0.01 * sin(uTime * 0.05), 0.008 * cos(uTime * 0.04));
+  vec3 photo = texture2D(uPhoto, puv).rgb * (0.92 - 0.18 * uGlow);
+  vec3 bg = mix(uBg, photo, uHasPhoto);
+  vec3 col = mix(bg, uNeb, clamp(halo * (0.45 + 0.75 * n), 0.0, 1.0) * 0.55);
+  col = mix(col, uFil, clamp(fil * halo * (0.55 + 0.35 * uGlow), 0.0, 1.0) * 0.6);
   col = mix(col, uCore, clamp(core * breathe * (0.9 + 0.6 * uGlow), 0.0, 1.0));
   gl_FragColor = vec4(col, 1.0);
 }
@@ -372,7 +441,7 @@ export default function SculptureViewer() {
     gsap.registerPlugin(ScrollTrigger);
     let disposed = false;
 
-    const isDark = theme === "dark";
+    const isDark = true; // the hero is always on the dark photo, whatever the page theme
     const blend = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
 
     const isCoarse = window.matchMedia("(pointer: coarse)").matches;
@@ -390,8 +459,11 @@ export default function SculptureViewer() {
     const FOV = 38;
     const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 20000);
 
+    // The painted hands are switched off for now. While they are, their images aren't downloaded
+    // at all (flip SHOW_HANDS to bring them back).
+    const SHOW_HANDS = false;
     const loader = new THREE.TextureLoader();
-    const adamTex = loader.load("/adam-layer-clean.webp");
+    const adamTex = SHOW_HANDS ? loader.load("/adam-layer-clean.webp") : new THREE.Texture();
     adamTex.colorSpace = THREE.NoColorSpace;
     adamTex.anisotropy = 4;
 
@@ -409,11 +481,26 @@ export default function SculptureViewer() {
         uNeb: { value: hex3(isDark ? 0x1d0b3a : 0xeee5ff) },
         uFil: { value: hex3(isDark ? 0x7c3aed : 0xd8c8ff) },
         uCore: { value: hex3(isDark ? 0xeadcff : 0xb99cf6) },
+        uPhoto: { value: null as THREE.Texture | null },
+        uPhotoAspect: { value: 1600 / 1004 },
+        uHasPhoto: { value: 0 },
+        uHead: { value: new THREE.Vector2(0.525, 0.79) },
+        uPhotoZoom: { value: 1 },
+        uPan: { value: new THREE.Vector2() },
       },
       vertexShader: voidVert,
       fragmentShader: voidFrag,
       depthWrite: false,
       depthTest: false,
+    });
+    loader.load("/hero-photo.webp", (tex) => {
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.minFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      voidMat.uniforms.uPhoto.value = tex;
+      voidMat.uniforms.uPhotoAspect.value = tex.image.width / tex.image.height;
+      voidMat.uniforms.uHasPhoto.value = 1;
+      build();
     });
     const voidTri = new THREE.BufferGeometry();
     voidTri.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
@@ -485,7 +572,7 @@ export default function SculptureViewer() {
     };
 
     // God's hand, sculpted the same way from its own cut-out
-    const godTex = loader.load("/god-arm.webp");
+    const godTex = SHOW_HANDS ? loader.load("/god-arm.webp") : new THREE.Texture();
     godTex.colorSpace = THREE.NoColorSpace;
     godTex.anisotropy = 4;
     const godMat = new THREE.ShaderMaterial({
@@ -533,14 +620,18 @@ export default function SculptureViewer() {
       renderer.compile(voidScene, voidCam);
       renderer.compile(blitScene, voidCam);
       renderer.compile(scene, camera);
-      renderer.initTexture(adamTex);
-      renderer.initTexture(godTex);
+      if (SHOW_HANDS) { renderer.initTexture(adamTex); renderer.initTexture(godTex); }
     };
     adamImg.addEventListener("load", warmUp);
     godImg.addEventListener("load", warmUp);
     const cancelSculpt = whenIntro("quiet", () => {
-      adamImg.src = "/adam-layer-clean.webp";
-      godImg.src = "/god-arm.webp";
+      if (SHOW_HANDS) {
+        adamImg.src = "/adam-layer-clean.webp";
+        godImg.src = "/god-arm.webp";
+      } else {
+        sculpted = 1;
+        warmUp(); // no hands to sculpt: just compile the shaders in the quiet moment
+      }
     });
 
     // Particles in the gap
@@ -566,6 +657,7 @@ export default function SculptureViewer() {
         uOpacity: { value: 1 },
         uCalm: { value: 0 },
         uAspect: { value: 1 },
+        uFlower: { value: 0 },
       },
       vertexShader: sparkVert,
       fragmentShader: sparkFrag,
@@ -583,6 +675,7 @@ export default function SculptureViewer() {
     const stage = new THREE.Group();
     stage.add(adam, god);
     scene.add(stage);
+    stage.visible = SHOW_HANDS; // hidden for now: the hero is just the photo and the dust (layout still uses the hands' gap)
 
     // ---------- Layout ----------
     let W = 1, H = 1, S = 1, D = 1;
@@ -591,6 +684,8 @@ export default function SculptureViewer() {
     const gap = new THREE.Vector3();
     const godHome = new THREE.Vector2();
 
+    const HEAD_U = 0.525, HEAD_V = 0.21;
+    voidMat.uniforms.uHead.value.set(HEAD_U, 1 - HEAD_V); // the head in hero-photo.webp, as fractions of its width / height
     const build = () => {
       W = Math.max(1, container.clientWidth);
       H = Math.max(1, container.clientHeight);
@@ -615,7 +710,15 @@ export default function SculptureViewer() {
       const gpx = (0.5611 * S) / GOD_LAYER_W;
       godHome.set(sx + 0.4389 * S + gapHalf + (GOD_W * gpx) / 2, H - (sy + 0.6667 * S / 2));
       god.scale.set(GOD_W * gpx, GOD_H * gpx, GOD_W * gpx);
-      gap.set(W / 2, H - tipY, 0);
+      // The glowing "galaxy" sits on the head of the person in the hero photo. The photo is
+      // cover-fitted by the void shader (zoom 0.96 at rest), so map the head's spot in the photo
+      // (HEAD_U/HEAD_V, measured from the top-left) to the screen the same way.
+      const pa = voidMat.uniforms.uPhotoAspect.value as number;
+      const sa = W / H;
+      const scx = sa > pa ? 1 : sa / pa, scy = sa > pa ? pa / sa : 1;
+      const ux = (HEAD_U - 0.5) / (scx * 0.96) + 0.5;
+      const uy = Math.min(0.88, (1 - HEAD_V - 0.5) / (scy * 0.96) + 0.5); // keep it clear of the navbar on very wide screens
+      gap.set(W * Math.min(0.9, Math.max(0.1, ux)), H * uy, 0);
       stage.position.copy(gap);
       stageBase = Math.min(0.62, Math.max(0.36, Math.atan2(H, W) * 0.95));
       stage.rotation.z = stageBase;
@@ -709,8 +812,10 @@ export default function SculptureViewer() {
       // Camera: starts square-on (1 px = 1 unit) and flies straight into the gap between the
       // fingertips, with a slight roll as it goes
       const e = zoom * zoom * (1.6 - 0.6 * zoom);
-      camPos.set(W / 2 + mx * 30 * (1 - e), H / 2 - my * 20 * (1 - e), D * (1 - 0.93 * e));
-      camLook.set(W / 2 + mx * 10 * (1 - e), H / 2 - my * 6 * (1 - e), 0);
+      // (it starts centred on the screen and drifts over to the galaxy on the photo's head)
+      const cx0 = W / 2 + (gap.x - W / 2) * e, cy0 = H / 2 + (gap.y - H / 2) * e;
+      camPos.set(cx0 + mx * 30 * (1 - e), cy0 - my * 20 * (1 - e), D * (1 - 0.93 * e));
+      camLook.set(cx0 + mx * 10 * (1 - e), cy0 - my * 6 * (1 - e), 0);
       camera.position.copy(camPos);
       camera.up.set(0, 1, 0);
       camera.lookAt(camLook);
@@ -737,13 +842,19 @@ export default function SculptureViewer() {
       sparkMat.uniforms.uBurst.value = burst;
       sparkMat.uniforms.uCamZ.value = camPos.z;
       sparkMat.uniforms.uCalm.value = calm;
-      sparkMat.uniforms.uOpacity.value = (isDark ? 0.95 : 0.85) * (1 - calm * (isDark ? 0.12 : 0.08));
+      sparkMat.uniforms.uFlower.value = 0; // the flower is switched off (set it back to sstep(p, 0.78, 0.93) to bring it back)
+      // the dust only appears once you start scrolling; at rest the hero is just the photo and its glow
+      const dustIn = sstep(p, 0.01, 0.08);
+      sparkMat.uniforms.uOpacity.value = (isDark ? 0.95 : 0.85) * (1 - calm * (isDark ? 0.12 : 0.08)) * dustIn;
       sparkMat.uniforms.uGap.value.set(gap.x, gap.y, 0);
       sparks.visible = sparkMat.uniforms.uOpacity.value > 0.001;
 
       // the nebula brightens as the camera nears the gap, flares as it passes through, then settles
       voidMat.uniforms.uTime.value = time;
       voidMat.uniforms.uGlow.value = 0.15 + 0.85 * zoom - 0.2 * calm;
+      // the photo zooms in with the camera, closing in on the head (up to 2.6× by the end)
+      voidMat.uniforms.uPhotoZoom.value = 1 + 1.6 * e + 0.4 * calm;
+      voidMat.uniforms.uPan.value.set((gap.x / W - 0.5) * e, (gap.y / H - 0.5) * e);
       // The glow's journey down the screen: it starts behind the fingertips, leans in as the
       // camera does, bursts through the centre, then rises to sit behind "Code is logic." /
       // "Design is emotion." up top, and sinks to settle behind "I build with both." below.
@@ -754,10 +865,13 @@ export default function SculptureViewer() {
         const aspect = W / H;
         const px = (-0.18 * lean + 0.16 * up * (1 - down) - 0.08 * down) * Math.min(aspect, 1.6) * 0.6;
         const py = 0.06 * lean + 0.27 * up - 0.5 * down;
-        voidMat.uniforms.uPath.value.set(px, py);
+        // at rest the glow and its spark sit on the galaxy (the head in the photo); as the camera
+        // flies into it, the galaxy comes to the centre of the screen and so does the light
+        const hx = ((gap.x - W / 2) / H) * (1 - e), hy = ((gap.y - H / 2) / H) * (1 - e);
+        voidMat.uniforms.uPath.value.set(px + hx, py + hy);
         // the spark rides along a little below the glow, so it lights the words without sitting on them
         const k = sstep(p, 0.38, 0.55);
-        voidMat.uniforms.uCorePath.value.set(px * k, (py - 0.16 * up * (1 - down) - 0.12 * down) * k);
+        voidMat.uniforms.uCorePath.value.set(px * k + hx, (py - 0.16 * up * (1 - down) - 0.12 * down) * k + hy);
       }
       if (flash) flash.style.opacity = (sstep(p, 0.2, 0.31) * (1 - sstep(p, 0.33, 0.5)) * (isDark ? 0.85 : 0.9)).toFixed(3);
 
@@ -839,10 +953,8 @@ export default function SculptureViewer() {
         ref={flashRef}
         className="absolute inset-0 pointer-events-none opacity-0"
         style={{
-          background:
-            theme === "dark"
-              ? "radial-gradient(ellipse at 50% 50%, rgba(214,190,255,.9) 0%, rgba(124,58,237,.42) 34%, rgba(0,0,0,0) 78%)"
-              : "radial-gradient(ellipse at 50% 50%, rgba(255,255,255,1) 0%, rgba(237,228,255,.75) 40%, rgba(255,255,255,0) 80%)",
+          // warm, to match the sunset photo the hero always sits on
+          background: "radial-gradient(ellipse at 50% 50%, rgba(255,214,190,.85) 0%, rgba(200,100,120,.4) 34%, rgba(0,0,0,0) 78%)",
         }}
       />
     </div>

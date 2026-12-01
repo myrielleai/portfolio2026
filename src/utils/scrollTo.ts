@@ -1,7 +1,8 @@
 export function scrollToSection(targetId: string) {
   const cleanId = targetId.startsWith("#") ? targetId.slice(1) : targetId;
   
-  if (window.location.pathname !== "/") {
+  const path = window.location.pathname.replace(/\/$/, "");
+  if (path.endsWith("/lab") || path.endsWith("/works") || path.endsWith("/certificates")) {
     window.history.pushState({}, "", "/" + (cleanId ? `#${cleanId}` : ""));
     if (cleanId) {
       setTimeout(() => {

@@ -9,7 +9,7 @@ export default function ThemeToggle() {
     <button
       onClick={toggleTheme}
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
-      className="relative flex items-center justify-center w-9 h-9 border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--border-strong)] transition-colors duration-300"
+      className="relative flex items-center justify-center w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--surface)]/60 text-[var(--text)] hover:border-[var(--border-strong)] transition-colors duration-300"
     >
       <Sun
         className={`absolute w-4 h-4 transition-all duration-300 ${

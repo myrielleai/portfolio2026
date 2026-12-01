@@ -5,8 +5,10 @@ import type { Project } from "../data/portfolioData";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
+
 /** Big, simple highlight card for each project marked `featured`. */
-export default function FeaturedWork({ project }: { project: Project; number?: string }) {
+/** `compact`: stacked card (picture on top, copy below) so two can sit side by side. */
+export default function FeaturedWork({ project, compact = false }: { project: Project; number?: string; compact?: boolean }) {
   const primaryUrl = project.demoUrl || project.githubUrl;
   // a dark cover (like an app screenshot on its own backdrop) fills the frame; a light one sits padded on white
   const darkCover = !!project.darkImage;
@@ -19,7 +21,7 @@ export default function FeaturedWork({ project }: { project: Project; number?: s
       className={`absolute inset-0 h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] ${darkCover ? "object-cover" : "object-contain p-3 sm:p-6"}`}
     />
   );
-  const frame = `relative block aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[480px] ${darkCover ? "bg-[#0b0b10]" : "bg-white"}`;
+  const frame = `relative block aspect-[16/10] overflow-hidden ${compact ? "" : "lg:aspect-auto lg:min-h-[480px]"} ${darkCover ? "bg-[#0b0b10]" : "bg-white"}`;
 
   return (
     <motion.article
@@ -27,9 +29,9 @@ export default function FeaturedWork({ project }: { project: Project; number?: s
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 1, ease: EASE }}
-      className="group relative overflow-hidden rounded-3xl [&+&]:mt-8 sm:[&+&]:mt-10 border border-white/20 bg-[var(--surface)] shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]"
+      className={`group relative overflow-hidden rounded-3xl ${compact ? "flex flex-col" : "[&+&]:mt-8 sm:[&+&]:mt-10"} border border-white/20 bg-[var(--surface)] shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]`}
     >
-      <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+      <div className={compact ? "flex flex-1 flex-col" : "grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"}>
         {/* Image — clicks through to the live demo */}
         {primaryUrl ? (
           <a href={primaryUrl} target="_blank" rel="noreferrer" aria-label={`Open ${project.title} live demo`} className={frame}>
@@ -40,7 +42,7 @@ export default function FeaturedWork({ project }: { project: Project; number?: s
         )}
 
         {/* Copy */}
-        <div className="flex flex-col justify-center border-t border-[var(--border)] p-6 sm:p-10 lg:border-l lg:border-t-0 lg:p-12">
+        <div className={compact ? "flex flex-1 flex-col border-t border-[var(--border)] p-6 sm:p-8 lg:p-10" : "flex flex-col justify-center border-t border-[var(--border)] p-6 sm:p-10 lg:border-l lg:border-t-0 lg:p-12"}>
 
           {(project.field || project.inProgress) && (
             <div className="mb-5 flex flex-wrap gap-2">
@@ -57,11 +59,11 @@ export default function FeaturedWork({ project }: { project: Project; number?: s
             </div>
           )}
 
-          <h3 className="font-display text-5xl font-bold leading-none tracking-tight text-[var(--heading)] sm:text-6xl">
+          <h3 className={`font-display font-bold leading-none tracking-tight text-[var(--heading)] ${compact ? "text-4xl sm:text-5xl" : "text-5xl sm:text-6xl"}`}>
             {project.title}
           </h3>
 
-          <p className="mt-4 max-w-md font-display text-xl font-medium leading-snug text-[var(--text)] sm:text-2xl">
+          <p className={`mt-4 max-w-md font-display font-medium leading-snug text-[var(--text)] ${compact ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"}`}>
             {project.tagline ?? project.description}
           </p>
 
@@ -88,7 +90,7 @@ export default function FeaturedWork({ project }: { project: Project; number?: s
             </p>
           )}
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className={`${compact ? "mt-auto pt-8" : "mt-8"} flex flex-wrap items-center gap-3`}>
             {project.demoUrl && (
               <a
                 href={project.demoUrl}

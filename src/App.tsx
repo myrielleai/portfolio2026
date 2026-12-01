@@ -11,11 +11,15 @@ import Projects from "./components/Projects";
 import LabTeaser from "./components/LabTeaser";
 import Capabilities from "./components/Capabilities";
 import Footer from "./components/Footer";
+import GithubActivity from "./components/GithubActivity";
+import Certifications from "./components/Certifications";
+import ContactSection from "./components/ContactSection";
 import Preloader from "./components/Preloader";
 
 // Lazy load heavy standalone sub-views on demand
 const LabWorkspace = lazy(() => import("./components/LabWorkspace"));
 const AllWorksPage = lazy(() => import("./components/AllWorksPage"));
+const CertificatesPage = lazy(() => import("./components/CertificatesPage"));
 
 export default function App() {
   const [loadingComplete, setLoadingComplete] = useState(false);
@@ -166,6 +170,7 @@ export default function App() {
   const normalizedPath = currentPath.replace(/\/$/, "") || "/";
   const isLabView = normalizedPath === "/lab";
   const isWorksView = normalizedPath === "/works";
+  const isCertsView = normalizedPath === "/certificates";
 
   return (
     <div
@@ -195,6 +200,14 @@ export default function App() {
           }>
             <AllWorksPage ready={loadingComplete} />
           </Suspense>
+        ) : isCertsView ? (
+          <Suspense fallback={
+            <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center font-mono text-xs text-[var(--accent)] tracking-widest uppercase">
+              LOADING CERTIFICATES...
+            </div>
+          }>
+            <CertificatesPage ready={loadingComplete} />
+          </Suspense>
         ) : (
           /* Render home page view layout */
           <>
@@ -206,12 +219,15 @@ export default function App() {
               <AvatarShowcase />
               <About />
               <Projects />
+              <GithubActivity />
+              <Certifications />
               <LabTeaser
                 onEnterLab={() => {
                   window.history.pushState({}, "", "/lab");
                 }}
               />
               <Capabilities />
+              <ContactSection />
             </main>
 
             {/* Footer containing Contact section */}

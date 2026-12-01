@@ -7,15 +7,15 @@ interface PreloaderProps {
   onComplete: () => void;
 }
 
-// What the page being opened needs before it can show (plus the fonts): the two painted hands
-// for the home hero, the first row of tiles for the works archive, nothing extra for the lab
+// What the page being opened needs before it can show (plus the fonts): the hero photo
+// for the home page, the first row of tiles for the works archive, nothing extra for the lab
 const assetsFor = (path: string) => {
   const p = path.replace(/\/$/, "") || "/";
   if (p === "/works") return ["/deepleaf.webp", "/bookswap.webp", "/project2.webp"];
   if (p === "/lab") return [];
-  return ["/adam-layer-clean.webp", "/god-arm.webp"];
+  return ["/hero-photo.webp"];
 };
-const MIN_MS = 1900; // never flashes by faster than this, even from cache
+const MIN_MS = 1300; // never flashes by faster than this, even from cache
 const MAX_MS = 9000; // never holds the visitor longer than this, even on a bad connection
 
 export default function Preloader({ onComplete }: PreloaderProps) {

@@ -207,6 +207,7 @@ export const portfolioData: PortfolioData = {
         "Fine-tuned the first working model from Qwen2.5-3B",
         "Training more models to benchmark against each other"
       ],
+      demoUrl: "https://ate-tala.streamlit.app/",
       stats: [
         { value: "Qwen2.5-3B", label: "base model" },
         { value: "EN + FIL", label: "questions" }
@@ -215,6 +216,20 @@ export const portfolioData: PortfolioData = {
       image: "/atetala.webp",
       imageAlt: "Ate TALA app answering a Filipino question about a VAWC case, citing the guideline it used",
       darkImage: true
+    },
+    {
+      title: "RoomMe",
+      category: "web",
+      subtitle: "Student Housing Platform",
+      year: "2026",
+      isNew: true,
+      role: ["Full-stack developer", "Designer"],
+      description: "Student housing for Metro Manila: pick your school, see rooms you can walk to, chat with landlords live, then apply and pay. I rebuilt it from a group project.",
+      tags: ["JavaScript", "Express", "Socket.io", "Turso", "Leaflet", "Resend"],
+      demoUrl: "https://roomme-eta.vercel.app",
+      githubUrl: "https://github.com/myrielleai/roomme",
+      image: "/roomme.webp",
+      imageAlt: "RoomMe home page: a big yellow 'Where do you study?' headline above a school picker"
     },
     {
       title: "Sphera",

@@ -151,7 +151,7 @@ export default function ArchiveFooter() {
     >
       {/* Base Dimmed Background Drawing Image */}
       <div ref={bgLayerRef} className="absolute inset-0 z-0 pointer-events-none overflow-hidden select-none">
-        <img
+        <img loading="lazy" decoding="async"
           src="/drawing.webp"
           alt="Works Archive Sketch Background"
           className={`w-full h-full object-cover object-center transition-opacity duration-500 ${ink} filter contrast-100 brightness-95 ${
@@ -177,7 +177,7 @@ export default function ArchiveFooter() {
           maskImage: `radial-gradient(300px circle at 50% 50%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0) 100%)`,
         }}
       >
-        <img
+        <img loading="lazy" decoding="async"
           src="/drawing.webp"
           alt="Works Archive Sketch Spotlight"
           className={`w-full h-full object-cover object-center opacity-100 ${ink} filter contrast-135 brightness-105 scale-[1.01]`}
