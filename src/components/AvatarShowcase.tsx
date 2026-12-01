@@ -1,28 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import SculptureViewer from "./SculptureViewer";
-import { portfolioData } from "../data/portfolioData";
 
-// Small caption in the bottom-right corner of the hero that cycles through the keywords
-function KeywordTicker() {
-  const words = portfolioData.hero.keywords;
-  const [i, setI] = useState(0);
-  const [out, setOut] = useState(false);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let t2 = 0;
-    const id = window.setInterval(() => {
-      setOut(true);
-      t2 = window.setTimeout(() => { setI((n) => (n + 1) % words.length); setOut(false); }, 380);
-    }, 2600);
-    return () => { window.clearInterval(id); window.clearTimeout(t2); };
-  }, [words.length]);
-  return (
-    <span style={{ textShadow: "0 1px 10px rgba(0,0,0,0.4)" }} className={`block text-[15px] font-semibold text-[#f8f5ef] transition-[opacity,filter] duration-300 ${out ? "opacity-0 blur-[4px]" : "opacity-100 blur-0"}`}>
-      {words[i]}
-    </span>
-  );
-}
 
 export default function AvatarShowcase() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -53,7 +32,6 @@ export default function AvatarShowcase() {
   // Explicitly hide the quote block outside of its active viewport range
   // At the very end the fixed quote hands over to an identical copy pinned to the bottom of the
   // section, so "I build with both." stays where it is and then scrolls away with the page.
-  const tickerVisibility = useTransform(scrollYProgress, (v) => (v >= 0.995 ? "hidden" : "visible"));
 
   const quoteVisibility = useTransform(scrollYProgress, (pos) =>
     pos >= 0.995 || pos < 0.4 ? "hidden" : "visible"
@@ -104,11 +82,6 @@ export default function AvatarShowcase() {
         </p>
       </motion.div>
 
-      {/* Keyword ticker, bottom right */}
-      <motion.div style={{ visibility: tickerVisibility }} className="hidden md:block fixed right-6 bottom-6 z-20 text-right pointer-events-none">
-        <KeywordTicker />
-        <span className="block mt-1 text-[13px] text-[#f8f5ef]/70" style={{ textShadow: "0 1px 10px rgba(0,0,0,0.4)" }}>{portfolioData.role}</span>
-      </motion.div>
 
       {/* Quote: fixed while the hero plays */}
       <motion.div className={`fixed ${quoteBox} will-change-[opacity]`} style={{ visibility: quoteVisibility }}>

@@ -10,11 +10,18 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [overHero, setOverHero] = useState(true);
+  const [hidden, setHidden] = useState(false); // tucked away while scrolling down, back on the way up
   const [time, setTime] = useState("");
 
   useEffect(() => {
+    let lastY = window.scrollY;
     const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+      const y = window.scrollY;
+      if (Math.abs(y - lastY) > 6) {
+        setHidden(y > lastY && y > 120);
+        lastY = y;
+      }
+      setScrolled(y > 40);
       const hero = document.getElementById("showcase");
       setOverHero(!!hero && hero.getBoundingClientRect().bottom > 60);
     };
@@ -45,7 +52,9 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] sm:w-auto pointer-events-none">
+      <header
+        className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] sm:w-auto pointer-events-none transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] ${hidden && !isOpen ? "-translate-y-[140%]" : "translate-y-0"}`}
+      >
         <div
           className={`pointer-events-auto rounded-2xl border bg-[var(--scrim)] backdrop-blur-xl backdrop-saturate-150 transition-[box-shadow,border-color] duration-500 ${
             scrolled
@@ -118,7 +127,7 @@ export default function Navbar() {
 
       {/* Live local time, top right */}
       <div
-        className={`hidden lg:flex fixed top-7 right-6 z-50 items-center gap-2 text-[13px] font-semibold pointer-events-none transition-colors duration-500 ${overHero ? "text-[#f8f5ef] [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]" : "text-[var(--heading)]"}`}
+        className={`hidden lg:flex fixed top-7 right-6 z-50 items-center gap-2 text-[13px] font-semibold pointer-events-none transition-[color,transform,opacity] duration-500 ${hidden ? "-translate-y-16 opacity-0" : ""} ${overHero ? "text-[#f8f5ef] [text-shadow:0_1px_8px_rgba(0,0,0,0.35)]" : "text-[var(--heading)]"}`}
         aria-label={`Local time in Makati, Philippines: ${time}`}
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="7" cy="7" r="5.5" /><path d="M7 4v3l2 1.5" /></svg>
