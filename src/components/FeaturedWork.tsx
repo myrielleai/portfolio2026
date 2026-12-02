@@ -25,10 +25,10 @@ export default function FeaturedWork({ project, compact = false }: { project: Pr
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 1, ease: EASE }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.6, ease: EASE }}
       className={`group relative overflow-hidden rounded-3xl ${compact ? "flex flex-col" : "[&+&]:mt-8 sm:[&+&]:mt-10"} border border-white/20 bg-[var(--surface)] shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]`}
     >
       <div className={compact ? "flex flex-1 flex-col" : "grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"}>

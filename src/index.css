@@ -54,21 +54,21 @@
   --award-glow-2: rgba(200, 120, 40, 0.16);
   --award-ink: rgba(245, 190, 80, 0.55);
   --award-text: #e8b65a;
-  --bg: #000000;
-  --bg-secondary: #09090b;
-  --surface: #09090b;
-  --surface-muted: #18181b;
-  --text: #a1a1aa;       /* zinc-400 */
-  --text-muted: #71717a; /* zinc-500 */
+  --bg: #17151b;        /* soft charcoal with a hint of plum, not pure black */
+  --bg-secondary: #1c1a21;
+  --surface: #201e25;
+  --surface-muted: #27242d;
+  --text: #b6b1bd;
+  --text-muted: #8c8794;
   --heading: #f4f1ec;   /* soft white in the dark theme too */
-  --border: #18181b;      /* zinc-900 */
-  --border-strong: #27272a; /* zinc-800 */
+  --border: #2e2b34;
+  --border-strong: #3d3944;
   --accent: #c084fc;      /* purple-400 */
   --accent-glow: rgba(192, 132, 252, 0.15);
-  --on-accent: #0a0a0a;
+  --on-accent: #17151b;
   --ai-band: #d8c4fb;
   --on-ai-band: #1e0b3a;
-  --scrim: rgba(0, 0, 0, 0.55);
+  --scrim: rgba(23, 21, 27, 0.6);
 }
 
 /* Custom CSS Scrollbar */

@@ -125,16 +125,18 @@ export default function App() {
       }
       gsap.fromTo(
         el,
-        { y: 40, opacity: 0 },
+        // a short, quiet fade (only 10px of movement) that has mostly finished by the time the
+        // element is in view, so nothing looks like it's still settling while you read
+        { y: 10, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 1.1,
-          ease: "power3.out",
+          duration: 0.6,
+          ease: "power2.out",
           clearProps: "transform",
           scrollTrigger: {
             trigger: el,
-            start: "top 88%",
+            start: "top 96%",
             toggleActions: "play none none none",
             once: true,
           },
