@@ -2,10 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { portfolioData } from "../data/portfolioData";
 import CreationAdamFooterBg from "./CreationAdamFooterBg";
-import { scrollToSection } from "../utils/scrollTo";
 
 const WORDS = ["create", "build", "craft", "design", "make"];
 
+// One-screen footer: a cream panel on top (headline + contact) that casts a shadow onto
+// the Creation of Adam fresco, which fills only the bottom half of the viewport.
 export default function Footer() {
   const { name, email, linkedinUrl, instagramUrl } = portfolioData;
   const [time, setTime] = useState("");
@@ -19,249 +20,104 @@ export default function Footer() {
     return () => clearInterval(interval);
   }, []);
 
-
+  // Live Makati time, written the same way as the navbar's clock
   useEffect(() => {
-    const updateTime = () => {
-      // Get current time in Manila (Makati) timezone (UTC+8) in 12-hour format
-      const options: Intl.DateTimeFormatOptions = {
-        timeZone: "Asia/Manila",
-        hour: "numeric",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: true,
-      };
-      const formatter = new Intl.DateTimeFormat("en-US", options);
-      const timeStr = formatter.format(new Date());
-      // Strip AM/PM suffix to match standard digital clock format "H:MM:SS" shown in Figma
-      setTime(timeStr.replace(/\s*[AP]M$/i, ""));
-    };
-
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    const fmt = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
+    const tick = () => setTime(fmt.format(new Date()));
+    tick();
+    const id = window.setInterval(tick, 15000);
+    return () => window.clearInterval(id);
   }, []);
 
+  const navLink =
+    "group relative py-1 font-mono text-xs font-semibold tracking-widest text-[var(--text-muted)] hover:text-[var(--heading)] transition-colors";
+
   return (
-    <footer id="contact" className="w-full bg-[var(--bg)] pt-20 lg:pt-28 pb-2 px-8 lg:px-16 flex flex-col justify-end transition-colors duration-300 relative overflow-hidden">
-      
-      {/* Cinematic Creation of Adam Parallax Fresco Background */}
-      <CreationAdamFooterBg targetRef={wordRef} wordIndex={wordIndex} />
+    <footer
+      id="contact"
+      className="w-full h-[100svh] min-h-[640px] bg-[var(--bg)] relative overflow-hidden transition-colors duration-300"
+    >
+      {/* Bottom half: Creation of Adam fresco */}
+      <div className="absolute inset-x-0 bottom-0 h-1/2">
+        <CreationAdamFooterBg targetRef={wordRef} wordIndex={wordIndex} />
+      </div>
 
+      {/* Top half: cream panel that sits over the fresco and casts a shadow onto it */}
+      <div className="absolute inset-x-0 top-0 h-1/2 z-[5] bg-[var(--bg)] shadow-[0_18px_40px_-6px_rgba(20,10,40,0.28),0_4px_10px_-2px_rgba(20,10,40,0.12)] transition-colors duration-300" />
 
-      {/* Footer Main Grid: headline & navigation on the right */}
+      {/* Headline + contact, centred in the top half */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="grid grid-cols-1 md:grid-cols-12 gap-8 items-stretch relative z-10 w-full mb-16"
+        className="absolute inset-x-0 top-0 h-1/2 z-10 flex flex-col items-center justify-center text-center px-6"
       >
-        
-        {/* Left Column Spacer: Keeps right column content aligned where it is */}
-        <div className="hidden md:block md:col-span-5" />
-
-        {/* Right Column: Headline & Directory */}
-        <div className="col-span-12 md:col-span-7 flex flex-col justify-between -translate-x-[20px]">
-          
-          {/* Large Top Headline */}
-          <div className="mb-8 md:mb-12 translate-y-[10px]">
-
-            <h2 className="text-[var(--heading)] font-switzer text-[36px] sm:text-[46px] tracking-[-0.03em] leading-[1.2]">
-              Let's{" "}
-              <span ref={wordRef} className="relative inline-block overflow-hidden h-[1.1em] align-bottom min-w-[3.5em]">
-                <AnimatePresence mode="wait">
-                  <motion.span
-                    key={WORDS[wordIndex]}
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{ duration: 0.5, ease: [0.215, 0.61, 0.355, 1] }}
-                    className="absolute left-0 bottom-0 text-[var(--accent)] font-bold"
-                  >
-                    {WORDS[wordIndex]}
-                  </motion.span>
-
-                </AnimatePresence>
-              </span>
-              <br />
-              with intention and purpose.
-            </h2>
-          </div>
-
-          {/* Directory Layout */}
-          <div className="border-t border-[var(--border)] pt-8 grid grid-cols-12 gap-6">
-
-            {/* Column 1: Navigation */}
-            <div className="col-span-12 sm:col-span-3 space-y-2">
-              <span className="block font-mono text-[11px] text-[var(--text-muted)] tracking-wider uppercase">
-                Navigation
-              </span>
-              <div className="space-y-1">
-                <a
-                  href="#showcase"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection("showcase");
-                  }}
-                  className="block text-[var(--heading)] font-switzer text-lg sm:text-xl font-semibold hover:text-[var(--accent)] transition-colors"
-                >
-                  Showcase
-                </a>
-                <a
-                  href="#projects"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection("projects");
-                  }}
-                  className="block text-[var(--heading)] font-switzer text-lg sm:text-xl font-semibold hover:text-[var(--accent)] transition-colors"
-                >
-                  Selected Work
-                </a>
-                <a
-                  href="#capabilities"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection("capabilities");
-                  }}
-                  className="block text-[var(--heading)] font-switzer text-lg sm:text-xl font-semibold hover:text-[var(--accent)] transition-colors"
-                >
-                  Capabilities
-                </a>
-              </div>
-            </div>
-
-            {/* Column 2: Socials */}
-            <div className="col-span-12 sm:col-span-3 space-y-2">
-              <span className="block font-mono text-[11px] text-[var(--text-muted)] tracking-wider uppercase">
-                Socials
-              </span>
-              <div className="space-y-1">
-                <a
-                  href={instagramUrl || "https://instagram.com"}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block text-[var(--heading)] font-switzer text-lg sm:text-xl font-semibold hover:text-[var(--accent)] transition-colors"
-                >
-                  Instagram
-                </a>
-                <a
-                  href={linkedinUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block text-[var(--heading)] font-switzer text-lg sm:text-xl font-semibold hover:text-[var(--accent)] transition-colors"
-                >
-                  LinkedIn
-                </a>
-              </div>
-            </div>
-
-            {/* Column 3: Contact */}
-            <div className="col-span-12 sm:col-span-6 space-y-2">
-              <span className="block font-mono text-[11px] text-[var(--text-muted)] tracking-wider uppercase">
-                Contact
-              </span>
-              <a
-                href={`mailto:${email}`}
-                className="block text-[var(--heading)] font-switzer text-lg sm:text-xl font-semibold hover:text-[var(--accent)] transition-colors break-all"
+        <h2 className="text-[var(--heading)] font-switzer font-bold text-[38px] sm:text-[52px] lg:text-[64px] tracking-[-0.03em] leading-[1.1]">
+          Let's{" "}
+          {/* The slot takes the width of the current word, so the line stays centred */}
+          <span ref={wordRef} className="relative inline-block align-bottom h-[1.1em] overflow-y-clip overflow-x-visible">
+            <span className="invisible">{WORDS[wordIndex]}</span>
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={WORDS[wordIndex]}
+                initial={{ y: "100%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                exit={{ y: "-100%", opacity: 0 }}
+                transition={{ duration: 0.5, ease: [0.215, 0.61, 0.355, 1] }}
+                className="absolute left-1/2 -translate-x-1/2 bottom-0 text-[var(--accent)] whitespace-nowrap"
               >
-                {email}
-              </a>
-            </div>
+                {WORDS[wordIndex]}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+          <br />
+          with intention and purpose.
+        </h2>
 
-          </div>
+        <p className="mt-5 max-w-[34rem] text-[15px] sm:text-[17px] leading-relaxed text-[var(--text-muted)]">
+          Websites, AI features, or both. Tell me what you're building and I'll get back to you.
+        </p>
 
+        <div className="mt-6 flex items-center justify-center gap-x-6 gap-y-3 flex-wrap">
+          <a
+            href={`mailto:${email}`}
+            className="group inline-flex items-center gap-2.5 h-10 pl-4 pr-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-[15px] font-medium shadow-[0_8px_22px_-8px_var(--accent)] hover:-translate-y-px hover:shadow-[0_12px_28px_-8px_var(--accent)] transition-[transform,box-shadow] whitespace-nowrap"
+          >
+            {email}
+            <span className="w-[18px] h-[18px] rounded-full grid place-items-center bg-white/20 transition-transform duration-300 group-hover:translate-x-0.5">
+              <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M3 1.5 5.5 4 3 6.5" stroke="currentColor" fill="none" strokeWidth="1.3" /></svg>
+            </span>
+          </a>
+          <span className="inline-flex items-center gap-6">
+          <a href={instagramUrl || "https://instagram.com"} target="_blank" rel="noreferrer" className={navLink}>
+            INSTAGRAM
+            <span className="absolute bottom-0 left-0 h-[1.5px] w-0 bg-[var(--heading)] transition-all duration-300 group-hover:w-full" />
+          </a>
+          <a href={linkedinUrl} target="_blank" rel="noreferrer" className={navLink}>
+            LINKEDIN
+            <span className="absolute bottom-0 left-0 h-[1.5px] w-0 bg-[var(--heading)] transition-all duration-300 group-hover:w-full" />
+          </a>
+          </span>
         </div>
-
       </motion.div>
 
-      {/* 3. Massive decorative brand name */}
-      <div className="w-full relative z-20 py-2">
-        <motion.a
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToSection("");
-          }}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={{
-            hidden: {},
-            visible: {
-              transition: {
-                staggerChildren: 0.045,
-                delayChildren: 0.08,
-              },
-            },
-          }}
-          className="block text-[16vw] sm:text-[18vw] lg:text-[21vw] font-display font-bold text-[var(--heading)] hover:text-[var(--accent)] text-right leading-[0.75] tracking-tight opacity-90 transition-colors duration-300 cursor-pointer select-none"
+      {/* Bottom line, in the style of the navbar's clock */}
+      <div className="absolute inset-x-6 lg:inset-x-16 bottom-5 lg:bottom-6 z-20 flex items-center justify-between gap-4 text-[13px] font-semibold text-[var(--heading)]">
+        <span className="inline-flex items-center gap-2">
+          © {new Date().getFullYear()} {name}
+          <span className="hidden sm:inline font-medium text-[var(--text-muted)]">All rights reserved</span>
+        </span>
+        <span className="hidden md:inline font-medium italic text-[var(--text-muted)]">It's a leap of faith.</span>
+        <span
+          className="inline-flex items-center gap-2 md:text-[#f8f5ef] md:[text-shadow:0_1px_8px_rgba(0,0,0,0.35)]"
+          aria-label={`Local time in Makati, Philippines: ${time}`}
         >
-          {name.toLowerCase().split("").map((char, index) => {
-            const isY = char === "y";
-            return (
-              <span
-                key={index}
-                className={`inline-block ${
-                  isY ? "overflow-visible pb-24 -mb-24" : "overflow-hidden pb-4 -mb-4"
-                } pt-4 -mt-4`}
-              >
-                <motion.span
-                  className="inline-block"
-                  variants={{
-                    hidden: { y: "115%", opacity: 0, rotate: 3 },
-                    visible: {
-                      y: "0%",
-                      opacity: 1,
-                      rotate: 0,
-                      transition: {
-                        duration: 0.85,
-                        ease: [0.16, 1, 0.3, 1],
-                      },
-                    },
-                  }}
-                >
-                  <span className={isY ? "inline-block translate-y-[3px] sm:translate-y-[11px] relative z-30" : ""}>
-                    {char}
-                  </span>
-                </motion.span>
-              </span>
-            );
-          })}
-        </motion.a>
-      </div>
-
-      {/* 4. Sub-Footer */}
-      <div className="border-t border-[var(--border)] pt-8 pb-2 grid grid-cols-1 md:grid-cols-12 gap-6 items-start relative z-10 bg-transparent">
-        <div className="hidden md:block md:col-span-5" />
-
-        <div className="md:col-span-7 grid grid-cols-12 gap-6 translate-x-[50px]">
-
-          <div className="col-span-12 sm:col-span-3 space-y-0.5">
-            <div className="text-[10px] text-[var(--text-muted)] font-mono tracking-wider uppercase">
-              © 2026 // {name.toUpperCase()}
-            </div>
-            <div className="text-[10px] text-[var(--text-muted)]/70 font-mono tracking-wider uppercase">
-              ALL RIGHTS RESERVED
-            </div>
-          </div>
-
-          <div className="col-span-12 sm:col-span-3 space-y-0.5">
-            <div className="text-[10px] text-[var(--text-muted)] font-mono tracking-wider uppercase">
-              MAKATI CITY, PH
-            </div>
-            <div className="text-[10px] text-[var(--heading)] font-mono tracking-wider uppercase">
-              {time}
-            </div>
-          </div>
-
-          <div className="col-span-12 sm:col-span-6 text-left space-y-0.5 font-mono text-[10px] text-[var(--text-muted)] tracking-tight leading-relaxed">
-            <div>IT'S A LEAP OF FAITH /////////</div>
-          </div>
-
-        </div>
-
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="7" cy="7" r="5.5" /><path d="M7 4v3l2 1.5" /></svg>
+          <span className="tabular-nums">{time}</span>
+          <span className="font-medium text-[var(--text-muted)] md:text-[#f8f5ef]/80">Makati, PH</span>
+        </span>
       </div>
     </footer>
-
   );
 }
