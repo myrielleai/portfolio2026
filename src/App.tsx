@@ -120,20 +120,18 @@ export default function App() {
     revealElements.forEach((elem: unknown) => {
       const el = elem as Element;
       if (prefersReducedMotion) {
-        gsap.set(el, { y: 0, opacity: 1 });
+        gsap.set(el, { opacity: 1 });
         return;
       }
       gsap.fromTo(
         el,
-        // a short, quiet fade (only 10px of movement) that has mostly finished by the time the
-        // element is in view, so nothing looks like it's still settling while you read
-        { y: 10, opacity: 0 },
+        // a short, quiet fade with no movement at all, so text never shifts while you scroll and read
+        { opacity: 0 },
         {
-          y: 0,
           opacity: 1,
           duration: 0.6,
           ease: "power2.out",
-          clearProps: "transform",
+          clearProps: "opacity",
           scrollTrigger: {
             trigger: el,
             start: "top 96%",

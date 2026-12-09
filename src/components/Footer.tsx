@@ -47,8 +47,8 @@ export default function Footer() {
 
       {/* Headline + contact, centred in the top half */}
       <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         className="absolute inset-x-0 top-0 h-1/2 z-10 flex flex-col items-center justify-center text-center px-6"

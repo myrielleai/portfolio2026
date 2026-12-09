@@ -25,8 +25,8 @@ export default function FeaturedWork({ project, compact = false }: { project: Pr
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.6, ease: EASE }}
       className={`group relative overflow-hidden rounded-3xl ${compact ? "flex flex-col" : "[&+&]:mt-8 sm:[&+&]:mt-10"} border border-white/20 bg-[var(--surface)] shadow-[0_40px_100px_-30px_rgba(0,0,0,0.6)]`}

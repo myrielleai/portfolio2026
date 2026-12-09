@@ -106,20 +106,13 @@ export default function Capabilities() {
     const cards = cardRefs.current.filter((card): card is HTMLDivElement => card !== null);
     if (cards.length === 0) return;
 
-    gsap.set(cards, { 
-      y: 40, 
-      opacity: 0,
-      rotationX: 12,
-      transformPerspective: 800,
-      transformOrigin: "50% 0%"
-    });
+    // the cards fade in place (no slide or tilt), so nothing shifts while you scroll
+    gsap.set(cards, { opacity: 0 });
 
     const anim = gsap.to(cards, {
-      y: 0,
       opacity: 1,
-      rotationX: 0,
-      duration: 0.9,
-      stagger: 0.1,
+      duration: 0.6,
+      stagger: 0.06,
       ease: "power3.out",
       clearProps: "transform,opacity,willChange",
       scrollTrigger: {

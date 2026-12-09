@@ -103,8 +103,8 @@ function CaseStudy({ item, index, ready }: { item: WorkItem; index: number; read
   return (
     <motion.article
       id={`work-${item.id}`}
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={ready ? { opacity: 1, y: 0 } : undefined}
+      initial={{ opacity: 0 }}
+      whileInView={ready ? { opacity: 1 } : undefined}
       viewport={{ once: true, margin: "0px 0px -12% 0px" }}
       transition={{ duration: 0.9, ease: EASE }}
       className="grid scroll-mt-28 grid-cols-1 items-center gap-8 border-t border-[var(--border)] py-16 lg:grid-cols-12 lg:gap-14 lg:py-24"
