@@ -54,7 +54,7 @@ export default function AvatarShowcase() {
       {/* 3D Parametric Computational Architectural Sculpture */}
       <SculptureViewer />
 
-      {/* INTELLIGENT, BY DESIGN.: big, on two lines, in the lower-left corner, name above and skills under
+      {/* INTELLIGENT, BY DESIGN.: big, on two lines, in the lower-left corner, role and skills under
           it. It stays where it is while you scroll and simply fades out. */}
       <motion.div
         style={{
@@ -63,11 +63,6 @@ export default function AvatarShowcase() {
         }}
         className="fixed left-5 sm:left-10 lg:left-14 bottom-10 sm:bottom-12 lg:bottom-14 z-20 pointer-events-none max-w-[92vw]"
       >
-        <p className="mb-4 sm:mb-6 text-left font-mono text-[10px] sm:text-xs font-medium uppercase tracking-[0.12em] sm:tracking-[0.32em] whitespace-nowrap text-[#f8f5ef]/75" style={{ textShadow: halo }}>
-          <span className="gic-rise">Myrielle Jerusalem</span>
-          <span className="mx-2 sm:mx-3 text-[#f8f5ef]/50">/</span>
-          <span className="gic-rise" style={{ animationDelay: "0.08s" }}>AI engineer and designer</span>
-        </p>
         <h2
           className="font-display text-[clamp(3.4rem,10vw,10rem)] font-bold tracking-[-0.03em] text-left leading-[0.92]"
           style={{ color: "#f8f5ef", textShadow: halo }}
@@ -76,7 +71,10 @@ export default function AvatarShowcase() {
           <br />
           <span className="gic-rise text-[#e9d5ff] font-light" style={{ animationDelay: "0.2s" }}>by design.</span>
         </h2>
-        <p className="mt-5 sm:mt-7 text-left font-mono text-[10px] sm:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap text-[#f8f5ef]/70" style={{ textShadow: halo }}>
+        <p className="mt-5 sm:mt-7 text-left font-mono text-[11px] sm:text-base font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap" style={{ color: "#f8f5ef", textShadow: halo }}>
+          <span className="gic-rise" style={{ animationDelay: "0.3s" }}>AI engineer and designer</span>
+        </p>
+        <p className="mt-2 sm:mt-3 text-left font-mono text-[10px] sm:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap text-[#f8f5ef]/70" style={{ textShadow: halo }}>
           <span className="text-[#e9d5ff]">computer vision</span>
           <span className="mx-2 sm:mx-3 text-[#f8f5ef]/60">|</span>
           {/* kept as "LLMs" (not "LLMS") inside the all-caps line */}
