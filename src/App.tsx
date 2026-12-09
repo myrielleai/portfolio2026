@@ -131,7 +131,6 @@ export default function App() {
           opacity: 1,
           duration: 0.6,
           ease: "power2.out",
-          clearProps: "opacity",
           scrollTrigger: {
             trigger: el,
             start: "top 96%",

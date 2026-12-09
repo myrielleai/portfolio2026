@@ -240,7 +240,6 @@ h1, h2, h3, .heading-editorial {
 /* GSAP Scroll Reveal Initial Hidden State */
 .reveal {
   opacity: 0;
-  transform: translateY(30px);
 }
 
 /* ----------------------------------------------------------------
@@ -424,7 +423,6 @@ h1, h2, h3, .heading-editorial {
   }
   .reveal {
     opacity: 1;
-    transform: none;
   }
 }
 
