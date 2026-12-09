@@ -12,6 +12,7 @@ const listeners = new Set<(p: IntroPhase) => void>();
 export function setIntroPhase(next: IntroPhase) {
   if (RANK[next] <= RANK[phase]) return;
   phase = next;
+  if (next === "done" && typeof document !== "undefined") document.documentElement.classList.add("intro-done");
   listeners.forEach((fn) => fn(next));
 }
 

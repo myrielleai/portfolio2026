@@ -453,5 +453,12 @@ h1, h2, h3, .heading-editorial {
 
 /* ---- Merged-in interactions ---- */
 .gic-rise { display: inline-block; opacity: 0; transform: translateY(14px); filter: blur(6px); animation: gic-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s forwards; }
+/* the hero title waits behind the preloader and rises as the dark fades (html.intro-done is set by the preloader) */
+html:not(.intro-done) .gic-rise { animation-play-state: paused; }
 @keyframes gic-rise { to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .gic-rise { animation: none; opacity: 1; transform: none; filter: none; } }
+
+/* the preloader's point of light breathes softly while the count climbs */
+.preloader-breathe { animation: pl-breathe 2.4s ease-in-out infinite; }
+@keyframes pl-breathe { 50% { filter: brightness(1.3); } }
+@media (prefers-reduced-motion: reduce) { .preloader-breathe { animation: none; } }

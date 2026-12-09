@@ -67,7 +67,7 @@ export default function Navbar() {
         className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] sm:w-auto pointer-events-none transition-transform duration-500 ease-[cubic-bezier(.2,.7,.2,1)] ${hidden && !isOpen ? "-translate-y-[140%]" : "translate-y-0"}`}
       >
         <div
-          className={`pointer-events-auto rounded-2xl border bg-[var(--scrim)] backdrop-blur-xl backdrop-saturate-150 transition-[box-shadow,border-color] duration-500 ${
+          className={`pointer-events-auto rounded-2xl border bg-[var(--scrim)] backdrop-blur-md backdrop-saturate-150 transition-[box-shadow,border-color] duration-500 ${
             scrolled
               ? "border-[var(--border-strong)] shadow-[0_10px_34px_-10px_rgba(20,10,40,0.18)]"
               : "border-[var(--border)]/70 shadow-none"

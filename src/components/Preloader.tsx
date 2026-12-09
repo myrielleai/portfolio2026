@@ -1,7 +1,8 @@
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { portfolioData } from "../data/portfolioData";
 import { setIntroPhase } from "../utils/intro";
+import { heroGlowPoint } from "../utils/heroAnchor";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -18,76 +19,49 @@ const assetsFor = (path: string) => {
 const MIN_MS = 1300; // never flashes by faster than this, even from cache
 const MAX_MS = 9000; // never holds the visitor longer than this, even on a bad connection
 
+// The hero is one warm light in the dark, so the preloader is the moment the light comes on:
+// a dark screen (the photo's own black) with a small point of light that grows with the count,
+// sitting exactly where the hero's galaxy will be. At 100 the dark fades and the point hands
+// over to the galaxy, while the count in the lower left gives way to the hero title.
+const DARK = "#161419";
+
 export default function Preloader({ onComplete }: PreloaderProps) {
-  // the count lives in a ref and is painted straight onto the elements each frame, so the logo
+  // the count lives in a ref and is painted straight onto the elements each frame, so the
   // animation never waits on a React render
   const progressRef = useRef(0);
-  const nameRef = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<SVGSVGElement>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
+  const coreRef = useRef<HTMLDivElement>(null);
+  const haloRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [weatherTemp, setWeatherTemp] = useState<string>("--°");
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
   const doneRef = useRef(onComplete);
-  doneRef.current = onComplete;
-  // width of "yrielle", so the [m] can glide to the centre as the rest of the name fades
-  const restRef = useRef<HTMLSpanElement>(null);
-  const mRef = useRef<HTMLSpanElement>(null);
-  const [restWidth, setRestWidth] = useState(0);
-  // the square box, measured from the m's actual ink so the letter sits dead centre in it
-  const [box, setBox] = useState<{ left: number; top: number; size: number; cx: number; adv: number } | null>(null);
-  const layoutRef = useRef({ box, restWidth });
-  layoutRef.current = { box, restWidth };
+  useEffect(() => { doneRef.current = onComplete; }, [onComplete]);
 
-  // the count climbs fast early on, so the stages sit late: 0–45% just the name · 45–62% the box
-  // snaps onto the m · 68–96% the rest fades and the [m] glides to the centre
-  const paint = useRef((progress: number) => {
-    const { box: b, restWidth: rw } = layoutRef.current;
-    const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-    const smooth = (v: number) => v * v * (3 - 2 * v);
-    const boxIn = smooth(clamp01((progress - 45) / 17));
-    const restGone = smooth(clamp01((progress - 68) / 28));
-    // how far the rest of the name moves over so the box clears the y, with a small gap
-    const room = b ? Math.max(0, b.left + b.size - b.adv) + b.size * 0.08 : 0;
-    if (nameRef.current) {
-      nameRef.current.style.transform = `translate3d(${b ? ((b.adv + rw) / 2 - b.cx) * restGone : 0}px, 0, 0)`;
-      nameRef.current.setAttribute("aria-label", `${portfolioData.name}, loading ${progress}%`);
+  const paint = useCallback((progress: number) => {
+    const k = progress / 100;
+    const grow = 1 - Math.pow(1 - k, 2); // quick at first, settling as it nears full
+    if (countRef.current) countRef.current.textContent = String(progress).padStart(2, "0");
+    if (coreRef.current) {
+      coreRef.current.style.transform = `translate(-50%, -50%) scale(${0.25 + 0.75 * grow})`;
+      coreRef.current.style.opacity = String(0.35 + 0.65 * grow);
     }
-    if (boxRef.current) {
-      boxRef.current.style.opacity = String(boxIn);
-      boxRef.current.style.transform = `scale(${1 + (1 - boxIn) * 0.35})`;
+    if (haloRef.current) {
+      haloRef.current.style.transform = `translate(-50%, -50%) scale(${0.15 + 0.85 * grow})`;
+      haloRef.current.style.opacity = String(0.15 + 0.85 * grow);
     }
-    if (restRef.current) {
-      restRef.current.style.opacity = String(1 - restGone);
-      restRef.current.style.transform = `translate3d(${room * boxIn}px, 0, 0)`;
-    }
-    if (barRef.current) barRef.current.style.transform = `scaleX(${progress / 100})`;
-  }).current;
-  // repaint when the measurements change (first layout, fonts arriving, resizes)
-  useLayoutEffect(() => paint(progressRef.current), [box, restWidth, paint]);
+    if (barRef.current) barRef.current.style.transform = `scaleX(${k})`;
+  }, []);
+  useLayoutEffect(() => paint(progressRef.current), [point, paint]);
+
+  // the light sits where the hero's galaxy lands on this screen
   useLayoutEffect(() => {
-    const measure = () => {
-      if (!restRef.current || !mRef.current) return;
-      setRestWidth(restRef.current.offsetWidth);
-      const cs = getComputedStyle(mRef.current);
-      const fs = parseFloat(cs.fontSize) || 0;
-      const g = document.createElement("canvas").getContext("2d");
-      if (!g || !fs) return;
-      g.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-      const m = g.measureText("m");
-      // where the baseline sits inside a line box of height 1em
-      const fa = m.fontBoundingBoxAscent ?? fs * 0.8, fd = m.fontBoundingBoxDescent ?? fs * 0.2;
-      const baseline = (fs - (fa + fd)) / 2 + fa;
-      const inkL = -m.actualBoundingBoxLeft, inkR = m.actualBoundingBoxRight;
-      const inkT = baseline - m.actualBoundingBoxAscent, inkB = baseline + m.actualBoundingBoxDescent;
-      const cx = (inkL + inkR) / 2, cy = (inkT + inkB) / 2;
-      const size = Math.max(inkR - inkL, inkB - inkT) + fs * 0.3; // the ink plus even breathing room
-      setBox({ left: cx - size / 2, top: cy - size / 2, size, cx, adv: mRef.current.offsetWidth });
-    };
-    measure();
-    document.fonts?.ready.then(measure);
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    const place = () => setPoint(heroGlowPoint(window.innerWidth, window.innerHeight));
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
   }, []);
 
   // Progress follows the real loading: each asset is a step, and while one is in flight the
@@ -134,7 +108,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         paint(pct);
       }
       if (shown >= 100) {
-        // hold on 100 for a beat, fade the type, then lift the curtain
+        // hold on 100 for a beat, then let the dark fade into the hero
         finishTimer = window.setTimeout(() => {
           setLeaving(true);
           setIntroPhase("done");
@@ -184,75 +158,85 @@ export default function Preloader({ onComplete }: PreloaderProps) {
     };
   }, [isComplete]);
 
-  const ease = [0.76, 0, 0.24, 1] as const;
+  const halo = "0 0 22px rgba(30,12,30,0.55), 0 0 6px rgba(30,12,30,0.4)";
 
   return (
     <AnimatePresence>
       {!isComplete && (
         <motion.div
-          initial={{ y: 0 }}
-          exit={{ y: "-100%" }}
-          transition={{ duration: 0.85, ease }}
-          className="fixed inset-0 z-[200] bg-[var(--bg)] text-[var(--heading)] pointer-events-auto select-none transition-colors duration-300"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
+          className="fixed inset-0 z-[200] overflow-hidden pointer-events-auto select-none"
+          style={{ backgroundColor: DARK }}
+          role="img"
+          aria-label={`${portfolioData.name}, loading`}
         >
-          {/* Centre: the logo with the city below it. The logo starts as the
-              plain word "myrielle". Then a purple detection box snaps onto
-              its "m", the rest of the name ("yrielle") fades away, and the boxed [m] glides to the
-              centre, where it stays as the screen lifts. */}
+          {/* The light: a warm halo with a lavender-white core, on the galaxy's spot */}
+          {point && (
+            <motion.div
+              className="absolute inset-0 pointer-events-none"
+              animate={leaving ? { opacity: 0, scale: 1.25 } : { opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: `${point.x}px ${point.y}px` }}
+            >
+              <div
+                ref={haloRef}
+                className="absolute rounded-full will-change-transform"
+                style={{
+                  left: point.x,
+                  top: point.y,
+                  width: "min(90vmin, 900px)",
+                  height: "min(90vmin, 900px)",
+                  background:
+                    "radial-gradient(circle, rgba(255,190,130,0.22) 0%, rgba(214,140,90,0.10) 25%, rgba(120,70,140,0.04) 45%, rgba(120,70,140,0.015) 58%, transparent 70%)",
+                  transform: "translate(-50%, -50%) scale(0.15)",
+                  opacity: 0.15,
+                }}
+              />
+              <div
+                ref={coreRef}
+                className="absolute rounded-full will-change-transform preloader-breathe"
+                style={{
+                  left: point.x,
+                  top: point.y,
+                  width: 64,
+                  height: 64,
+                  background:
+                    "radial-gradient(circle, #ffffff 0%, #f3e8ff 22%, rgba(233,213,255,0.55) 42%, transparent 70%)",
+                  transform: "translate(-50%, -50%) scale(0.25)",
+                  opacity: 0.35,
+                }}
+              />
+            </motion.div>
+          )}
+
+          {/* The count, in the hero title's spot in the lower left; it gives way to the title */}
           <motion.div
-            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-8 sm:gap-12"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={leaving ? { opacity: 0, scale: 1.04 } : { opacity: 1, scale: 1 }}
-            transition={{ duration: leaving ? 0.3 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute left-5 sm:left-10 lg:left-14 bottom-10 sm:bottom-12 lg:bottom-14"
+            initial={{ opacity: 0, y: 10 }}
+            animate={leaving ? { opacity: 0, y: -8 } : { opacity: 1, y: 0 }}
+            transition={{ duration: leaving ? 0.35 : 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
             <div
-              ref={nameRef}
-              className="flex items-baseline font-display text-[56px] font-extrabold leading-none tracking-[-0.05em] text-[var(--heading)] will-change-transform sm:text-[120px]"
-              role="img"
-              aria-label={`${portfolioData.name}, loading`}
+              className="font-display font-light leading-[0.9] tracking-[-0.04em] text-[clamp(3.4rem,10vw,10rem)] tabular-nums"
+              style={{ color: "#f8f5ef", textShadow: halo }}
+              aria-hidden="true"
             >
-              <span ref={mRef} className="relative">
-                m
-                {/* the detection box: arrives a touch large and settles onto the letter */}
-                <svg
-                  ref={boxRef}
-                  viewBox="0 0 240 240"
-                  aria-hidden="true"
-                  className="absolute overflow-visible"
-                  style={{
-                    // a square centred on the m's own ink (measured above)
-                    left: box ? `${box.left}px` : "-0.07em",
-                    top: box ? `${box.top}px` : "0.07em",
-                    width: box ? `${box.size}px` : "1em",
-                    height: box ? `${box.size}px` : "1em",
-                    opacity: 0,
-                  }}
-                >
-                  <path
-                    d="M4 44 V4 H44 M196 4 H236 V44 M236 196 V236 H196 M44 236 H4 V196"
-                    fill="none"
-                    stroke="var(--accent)"
-                    vectorEffect="non-scaling-stroke"
-                    strokeLinecap="square"
-                    className="[stroke-width:4px] sm:[stroke-width:8px]"
-                  />
-                </svg>
-              </span>
-              {/* "yrielle" steps aside a little as the box lands, so the box doesn't sit on the y */}
-              <span ref={restRef} className="will-change-[opacity,transform]">
-                {portfolioData.name.toLowerCase().slice(1)}
-              </span>
+              <span ref={countRef}>00</span>
+              <span className="text-[#e9d5ff] text-[0.45em] align-top ml-1">%</span>
             </div>
-
-            {/* where I am, below the logo */}
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-[var(--text-muted)]">
-              Makati City <span className="opacity-60">·</span> {weatherTemp}
-            </span>
+            <p
+              className="mt-5 sm:mt-7 font-mono text-[10px] sm:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap"
+              style={{ color: "#f8f5ef", textShadow: halo }}
+            >
+              Makati City <span className="mx-2 sm:mx-3 text-[#f8f5ef]/60">·</span> {weatherTemp}
+            </p>
           </motion.div>
 
           {/* A hairline along the bottom edge that fills with the count */}
-          <div className="absolute left-0 right-0 bottom-0 h-px bg-[var(--border)]/40">
-            <div ref={barRef} className="h-full bg-[var(--accent)] origin-left" style={{ transform: "scaleX(0)" }} />
+          <div className="absolute left-0 right-0 bottom-0 h-px bg-white/10">
+            <div ref={barRef} className="h-full bg-[#e9d5ff]/70 origin-left" style={{ transform: "scaleX(0)" }} />
           </div>
         </motion.div>
       )}

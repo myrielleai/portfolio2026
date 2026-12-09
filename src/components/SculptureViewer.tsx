@@ -4,6 +4,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useTheme } from "./ThemeContext";
+import { HEAD_U, HEAD_V, heroGlowPoint } from "../utils/heroAnchor";
 
 /*
   Hero: two hands reaching for each other (after Michelangelo), meeting at the centre of the
@@ -446,10 +447,10 @@ export default function SculptureViewer() {
     const blend = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
 
     const isCoarse = window.matchMedia("(pointer: coarse)").matches;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
-    // 1.5× looks the same for soft painted hands and drifting dots, and draws ~45% fewer pixels
+    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" }); // soft dots and a blurred photo gain nothing from MSAA, and it is the costliest pass
+    // 1.25× looks the same for soft painted hands and drifting dots, and draws ~45% fewer pixels
     // than 2× on Retina screens, which is most of the hero's cost
-    const maxDpr = Math.min(window.devicePixelRatio, 1.5);
+    const maxDpr = Math.min(window.devicePixelRatio, 1.25);
     renderer.setPixelRatio(maxDpr);
     renderer.setClearColor(0x000000, 0);
     renderer.autoClear = false;
@@ -637,7 +638,7 @@ export default function SculptureViewer() {
     });
 
     // Particles in the gap
-    const SPARKS = isCoarse ? 2400 : 5200;
+    const SPARKS = isCoarse ? 2000 : 3600;
     const sparkGeo = new THREE.BufferGeometry();
     sparkGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(SPARKS * 3), 3));
     const rand = new Float32Array(SPARKS * 4);
@@ -686,7 +687,6 @@ export default function SculptureViewer() {
     const gap = new THREE.Vector3();
     const godHome = new THREE.Vector2();
 
-    const HEAD_U = 0.64, HEAD_V = 0.345;
     voidMat.uniforms.uHead.value.set(HEAD_U, 1 - HEAD_V); // the head in hero-photo.webp, as fractions of its width / height
     const build = () => {
       W = Math.max(1, container.clientWidth);
@@ -712,19 +712,12 @@ export default function SculptureViewer() {
       const gpx = (0.5611 * S) / GOD_LAYER_W;
       godHome.set(sx + 0.4389 * S + gapHalf + (GOD_W * gpx) / 2, H - (sy + 0.6667 * S / 2));
       god.scale.set(GOD_W * gpx, GOD_H * gpx, GOD_W * gpx);
-      // The glowing "galaxy" sits on the head of the person in the hero photo. The photo is
+      // The glowing "galaxy" sits where the two heads meet in the hero photo. The photo is
       // cover-fitted by the void shader (zoom 0.96 at rest), so map the head's spot in the photo
       // (HEAD_U/HEAD_V, measured from the top-left) to the screen the same way.
-      const pa = voidMat.uniforms.uPhotoAspect.value as number;
-      const sa = W / H;
-      const scx = sa > pa ? 1 : sa / pa, scy = sa > pa ? pa / sa : 1;
-      // On narrow screens only a slice of the photo's width shows, so slide the crop toward the head
-      const slack = Math.max(0, 0.5 - (scx * 0.96) / 2);
-      const offX = Math.max(-slack, Math.min(slack, HEAD_U - 0.5));
-      voidMat.uniforms.uOff.value.set(offX, 0);
-      const ux = (HEAD_U - 0.5 - offX) / (scx * 0.96) + 0.5;
-      const uy = Math.min(0.88, (1 - HEAD_V - 0.5) / (scy * 0.96) + 0.5); // keep it clear of the navbar on very wide screens
-      gap.set(W * Math.min(0.9, Math.max(0.1, ux)), H * uy, 0);
+      const g = heroGlowPoint(W, H, voidMat.uniforms.uPhotoAspect.value as number);
+      voidMat.uniforms.uOff.value.set(g.offX, 0);
+      gap.set(g.x, H - g.y, 0);
       stage.position.copy(gap);
       stageBase = Math.min(0.62, Math.max(0.36, Math.atan2(H, W) * 0.95));
       stage.rotation.z = stageBase;
