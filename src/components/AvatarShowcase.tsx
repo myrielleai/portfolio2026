@@ -54,7 +54,7 @@ export default function AvatarShowcase() {
       {/* 3D Parametric Computational Architectural Sculpture */}
       <SculptureViewer />
 
-      {/* INTELLIGENT, BY DESIGN.: big, on two lines, in the lower-left corner, role and skills under
+      {/* INTELLIGENT, BY DESIGN.: big, on two lines, in the lower-left corner, skills under
           it. It stays where it is while you scroll and simply fades out. */}
       <motion.div
         style={{
@@ -71,16 +71,13 @@ export default function AvatarShowcase() {
           <br />
           <span className="gic-rise text-[#e9d5ff] font-light" style={{ animationDelay: "0.2s" }}>by design.</span>
         </h2>
-        <p className="mt-5 sm:mt-7 text-left font-mono text-[11px] sm:text-base font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap" style={{ color: "#f8f5ef", textShadow: halo }}>
-          <span className="gic-rise" style={{ animationDelay: "0.3s" }}>AI engineer and designer</span>
-        </p>
-        <p className="mt-2 sm:mt-3 text-left font-mono text-[10px] sm:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap text-[#f8f5ef]/70" style={{ textShadow: halo }}>
-          <span className="text-[#e9d5ff]">computer vision</span>
+        <p className="mt-5 sm:mt-7 text-left font-mono text-[10px] sm:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap" style={{ color: "#f8f5ef", textShadow: halo }}>
+          <span>computer vision</span>
           <span className="mx-2 sm:mx-3 text-[#f8f5ef]/60">|</span>
           {/* kept as "LLMs" (not "LLMS") inside the all-caps line */}
-          <span className="text-[#e9d5ff]"><span className="normal-case">LLMs</span></span>
+          <span className="normal-case">LLMs</span>
           <span className="mx-2 sm:mx-3 text-[#f8f5ef]/60">|</span>
-          <span className="text-[#e9d5ff]">full-stack</span>
+          <span>full-stack</span>
         </p>
       </motion.div>
 
