@@ -64,7 +64,7 @@ export default function Projects() {
 
             return (
               <div key={group.id} className={isAi ? "relative flex min-h-screen flex-col justify-center py-16 lg:py-24" : ""}>
-                {/* Full-width purple band behind the AI group */}
+                {/* Full-width terracotta band behind the AI group */}
                 {isAi && (
                   <div
                     aria-hidden

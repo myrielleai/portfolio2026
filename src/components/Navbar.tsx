@@ -69,7 +69,7 @@ export default function Navbar() {
         <div
           className={`pointer-events-auto rounded-2xl border bg-[var(--scrim)] backdrop-blur-md backdrop-saturate-150 transition-[box-shadow,border-color] duration-500 ${
             scrolled
-              ? "border-[var(--border-strong)] shadow-[0_10px_34px_-10px_rgba(20,10,40,0.18)]"
+              ? "border-[var(--border-strong)] shadow-[0_10px_34px_-10px_rgba(40,18,10,0.18)]"
               : "border-[var(--border)]/70 shadow-none"
           }`}
         >

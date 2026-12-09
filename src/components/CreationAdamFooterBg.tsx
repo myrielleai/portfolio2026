@@ -101,7 +101,7 @@ export default function CreationAdamFooterBg({
         godRef.current.style.transform = `translate3d(${x.toFixed(2)}%, ${y.toFixed(2)}%, -60px)`;
       }
 
-      // The purple spark between the fingertips lights up as the hands meet (and gently breathes)
+      // The terracotta spark between the fingertips lights up as the hands meet (and gently breathes)
       if (sparkRef.current) {
         const on = Math.max(0, 1 - sep * 1.6);
         const breathe = 1 + Math.sin(performance.now() / 600) * 0.08;
@@ -188,15 +188,15 @@ export default function CreationAdamFooterBg({
               filter: "drop-shadow(0 30px 40px rgba(0,0,0,0.35))",
             }}
           />
-          {/* The spark: a white point of light in the gap between the hands, with a soft purple glow */}
+          {/* The spark: a white point of light in the gap between the hands, with a soft terracotta glow */}
           <div
             ref={sparkRef}
             className="pointer-events-none absolute"
             style={{ left: "43.6%", top: "49%", width: "6.5%", aspectRatio: "1 / 1", opacity: 0, transform: "translate(-50%, -50%)" }}
           >
-            <div className="absolute inset-[-60%] rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.55)_0%,rgba(147,51,234,0.22)_32%,rgba(147,51,234,0)_68%)]" />
-            <div className="absolute inset-[22%] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,1)_0%,rgba(243,232,255,0.85)_28%,rgba(216,180,254,0.35)_55%,rgba(216,180,254,0)_75%)]" />
-            <div className="absolute left-1/2 top-1/2 h-[16%] w-[16%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_4px_rgba(255,255,255,0.9),0_0_28px_10px_rgba(192,132,252,0.6)]" />
+            <div className="absolute inset-[-60%] rounded-full bg-[radial-gradient(circle,rgba(196,100,58,0.55)_0%,rgba(180,83,42,0.22)_32%,rgba(180,83,42,0)_68%)]" />
+            <div className="absolute inset-[22%] rounded-full bg-[radial-gradient(circle,rgba(255,255,255,1)_0%,rgba(251,233,220,0.85)_28%,rgba(234,181,151,0.35)_55%,rgba(234,181,151,0)_75%)]" />
+            <div className="absolute left-1/2 top-1/2 h-[16%] w-[16%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_12px_4px_rgba(255,255,255,0.9),0_0_28px_10px_rgba(217,128,90,0.6)]" />
           </div>
         </div>
       </div>
@@ -210,7 +210,7 @@ export default function CreationAdamFooterBg({
           transform: "translate(-50%, -50%)",
           width: pulse ? "180px" : "110px",
           height: pulse ? "180px" : "110px",
-          background: "radial-gradient(circle, rgba(147, 51, 234, 0.15) 0%, rgba(147, 51, 234, 0) 70%)",
+          background: "radial-gradient(circle, rgba(180, 83, 42, 0.15) 0%, rgba(180, 83, 42, 0) 70%)",
           opacity: pulse ? 1 : 0.5,
         }}
       />

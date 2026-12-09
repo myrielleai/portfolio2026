@@ -11,8 +11,8 @@ export default function Capabilities() {
 
   const services = [
     {
-      bgColor: "#ede4ff",
-      fallbackTextColor: "#1e0b3a",
+      bgColor: "#f6e3d7",
+      fallbackTextColor: "#3a160a",
       image: commons('Raphael_School_of_Athens.jpg'),
       credit: "Raphael · The School of Athens",
       focus: "50% 40%",
@@ -33,7 +33,7 @@ export default function Capabilities() {
       tools: "YOLO · OpenCV · Roboflow",
     },
     {
-      bgColor: "#9333ea",
+      bgColor: "#b4532a",
       fallbackTextColor: "#ffffff",
       image: commons('A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg'),
       credit: "Seurat · A Sunday on La Grande Jatte",
@@ -55,7 +55,7 @@ export default function Capabilities() {
       tools: "LLM APIs · LangChain",
     },
     {
-      bgColor: "#1e0b3a",
+      bgColor: "#3a160a",
       fallbackTextColor: "#ffffff",
       image: commons('Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg'),
       credit: "Friedrich · Wanderer above the Sea of Fog",
@@ -77,8 +77,8 @@ export default function Capabilities() {
       tools: "React · TypeScript · Tailwind CSS",
     },
     {
-      bgColor: "#ede4ff",
-      fallbackTextColor: "#1e0b3a",
+      bgColor: "#f6e3d7",
+      fallbackTextColor: "#3a160a",
       image: commons('The_Great_Wave_off_Kanagawa.jpg'),
       credit: "Hokusai · The Great Wave off Kanagawa",
       focus: "40% 45%",

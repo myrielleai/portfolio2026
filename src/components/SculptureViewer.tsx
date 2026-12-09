@@ -488,9 +488,9 @@ export default function SculptureViewer() {
         uPath: { value: new THREE.Vector2() },
         uCorePath: { value: new THREE.Vector2() },
         uBg: { value: hex3(isDark ? 0x000000 : 0xffffff) },
-        uNeb: { value: hex3(isDark ? 0x1d0b3a : 0xeee5ff) },
-        uFil: { value: hex3(isDark ? 0x7c3aed : 0xd8c8ff) },
-        uCore: { value: hex3(isDark ? 0xeadcff : 0xb99cf6) },
+        uNeb: { value: hex3(isDark ? 0x2a120a : 0xfbeee6) },
+        uFil: { value: hex3(isDark ? 0xb4532a : 0xf0cdb8) },
+        uCore: { value: hex3(isDark ? 0xffe6d2 : 0xd9805a) },
         uPhoto: { value: null as THREE.Texture | null },
         uPhotoAspect: { value: 1600 / 1004 },
         uHasPhoto: { value: 0 },
@@ -535,8 +535,8 @@ export default function SculptureViewer() {
     blitMesh.frustumCulled = false;
     const blitScene = new THREE.Scene();
     blitScene.add(blitMesh);
-    // the glow's colour on the hands' edges (soft violet in the dark, barely there in the light)
-    const rimCol = hex3(isDark ? 0x7a4fd0 : 0x6d4bb8).multiplyScalar(isDark ? 0.55 : 0.12);
+    // the glow's colour on the hands' edges (soft terracotta in the dark, barely there in the light)
+    const rimCol = hex3(isDark ? 0xc0603a : 0xa0482a).multiplyScalar(isDark ? 0.55 : 0.12);
 
     const adamMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -663,8 +663,8 @@ export default function SculptureViewer() {
         uCamZ: { value: 1000 },
         uD: { value: 1000 },
         uVolR: { value: 1000 },
-        uColor: { value: hex3(isDark ? 0xb98cf5 : 0x9333ea) },
-        uCore: { value: hex3(isDark ? 0xffffff : 0x581c87) },
+        uColor: { value: hex3(isDark ? 0xf0b48c : 0xb4532a) },
+        uCore: { value: hex3(isDark ? 0xffffff : 0x5f2b17) },
         uOpacity: { value: 1 },
         uCalm: { value: 0 },
         uAspect: { value: 1 },

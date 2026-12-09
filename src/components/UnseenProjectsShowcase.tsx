@@ -655,7 +655,7 @@ export default function UnseenProjectsShowcase({
                 )}
 
                 <div className="flex items-center gap-3 mb-2 font-mono text-xs">
-                  <span className="px-3 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-700 font-bold uppercase">
+                  <span className="px-3 py-1 rounded-full bg-terracotta-50 border border-terracotta-200 text-terracotta-700 font-bold uppercase">
                     {category.title}
                   </span>
                   <span className="text-zinc-500 font-semibold">{activeItem.date || "2026"}</span>
@@ -675,7 +675,7 @@ export default function UnseenProjectsShowcase({
                   {activeItem.title}
                 </h2>
                 {activeItem.subtitle && (
-                  <p className="font-mono text-sm text-purple-600 font-semibold mb-4">
+                  <p className="font-mono text-sm text-terracotta-600 font-semibold mb-4">
                     {activeItem.subtitle}
                   </p>
                 )}
@@ -698,7 +698,7 @@ export default function UnseenProjectsShowcase({
                           window.history.pushState({}, "", activeItem.demoUrl);
                         }
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-2 font-mono text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 px-5 py-3 rounded-xl transition-all shadow-md"
+                      className="flex-1 inline-flex items-center justify-center gap-2 font-mono text-xs font-bold text-white bg-terracotta-600 hover:bg-terracotta-700 px-5 py-3 rounded-xl transition-all shadow-md"
                     >
                       <span>LAUNCH DEMO</span>
                       <ExternalLink className="w-4 h-4" />

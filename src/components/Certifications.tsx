@@ -6,7 +6,7 @@ import { certifications, sortKey, type Cert } from "../data/certifications";
 export function CertCard({ c }: { c: Cert }) {
   return (
     <div className="flex flex-1 flex-col rounded-[22px] border border-[var(--border)] bg-[var(--surface-muted)] p-3">
-      <div className="rounded-[14px] bg-[var(--surface)] p-5 shadow-[0_2px_10px_rgba(20,18,40,0.06)] min-h-[170px] flex flex-1 flex-col">
+      <div className="rounded-[14px] bg-[var(--surface)] p-5 shadow-[0_2px_10px_rgba(36,22,16,0.06)] min-h-[170px] flex flex-1 flex-col">
         <span className="text-[13px] font-semibold text-[var(--accent)]">{c.issuer || "Coursera"}</span>
         <span className="mt-2 font-display text-lg font-bold leading-snug tracking-tight text-[var(--heading)]">{c.title}</span>
         {c.date && <span className="mt-auto pt-4 text-[13px] text-[var(--text-muted)]">{c.date}</span>}

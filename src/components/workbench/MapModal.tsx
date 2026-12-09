@@ -57,7 +57,7 @@ export default function MapModal({ isOpen, onClose }: MapModalProps) {
             <div className="mb-3 pr-10">
               <span className="font-mono text-[10px] uppercase tracking-widest text-amber-800/80">Based in</span>
               <h4 className="mt-1 flex items-center gap-2 font-display text-2xl font-bold tracking-tight !text-zinc-900">
-                <MapPin className="h-5 w-5 text-purple-600" />
+                <MapPin className="h-5 w-5 text-terracotta-600" />
                 Makati City, Philippines
               </h4>
               <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-zinc-500">{localTime} local time · GMT+8</p>
@@ -69,11 +69,11 @@ export default function MapModal({ isOpen, onClose }: MapModalProps) {
                 <path d={WORLD_SPHERE} fill="none" stroke="#b39a70" strokeWidth={1} />
                 {/* pin */}
                 <g transform={`translate(${PH_PIN.x} ${PH_PIN.y})`}>
-                  <circle r={10} fill="#9333ea" opacity={0.25}>
+                  <circle r={10} fill="#b4532a" opacity={0.25}>
                     <animate attributeName="r" values="6;22;6" dur="2.4s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0.35;0;0.35" dur="2.4s" repeatCount="indefinite" />
                   </circle>
-                  <path d="M0 0 C -9 -14 -14 -20 -14 -28 A 14 14 0 1 1 14 -28 C 14 -20 9 -14 0 0 Z" fill="#9333ea" stroke="#fbf7ef" strokeWidth={2.5} />
+                  <path d="M0 0 C -9 -14 -14 -20 -14 -28 A 14 14 0 1 1 14 -28 C 14 -20 9 -14 0 0 Z" fill="#b4532a" stroke="#fbf7ef" strokeWidth={2.5} />
                   <circle cy={-28} r={5} fill="#fbf7ef" />
                   <text x={20} y={-30} className="font-mono" fontSize={18} fontWeight={700} fill="#3b2a14">Philippines</text>
                 </g>

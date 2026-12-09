@@ -40,7 +40,7 @@ const roundRect = (g: CanvasRenderingContext2D, x: number, y: number, w: number,
 /** Golden-hour seaside scene (used for the frame and the phone wallpaper). */
 function paintSunset(g: CanvasRenderingContext2D, w: number, h: number, horizon = 0.62) {
   const sky = g.createLinearGradient(0, 0, 0, h * horizon);
-  sky.addColorStop(0, "#5b4a8b");
+  sky.addColorStop(0, "#8a5a44");
   sky.addColorStop(0.35, "#c9708a");
   sky.addColorStop(0.7, "#f3a46b");
   sky.addColorStop(1, "#ffd69a");

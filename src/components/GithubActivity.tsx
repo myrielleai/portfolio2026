@@ -174,7 +174,7 @@ export default function GithubActivity() {
 
         <figure className="m-0" ref={figRef}>
           <div className="rounded-[28px] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5">
-            <div className="relative rounded-[18px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(20,18,40,0.06)] p-5 sm:p-8">
+            <div className="relative rounded-[18px] bg-[var(--surface)] shadow-[0_2px_10px_rgba(36,22,16,0.06)] p-5 sm:p-8">
               <div ref={scrollRef} className="overflow-x-auto pb-2 -mx-1 px-1">
                 {/* One SVG for the whole year (rather than ~365 animated boxes), revealed in a single
                     sweep, so scrolling past it stays smooth */}

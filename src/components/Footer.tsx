@@ -43,7 +43,7 @@ export default function Footer() {
       </div>
 
       {/* Top half: cream panel that sits over the fresco and casts a shadow onto it */}
-      <div className="absolute inset-x-0 top-0 h-1/2 z-[5] bg-[var(--bg)] shadow-[0_18px_40px_-6px_rgba(20,10,40,0.28),0_4px_10px_-2px_rgba(20,10,40,0.12)] transition-colors duration-300" />
+      <div className="absolute inset-x-0 top-0 h-1/2 z-[5] bg-[var(--bg)] shadow-[0_18px_40px_-6px_rgba(40,18,10,0.28),0_4px_10px_-2px_rgba(40,18,10,0.12)] transition-colors duration-300" />
 
       {/* Headline + contact, centred in the top half */}
       <motion.div

@@ -39,7 +39,7 @@ export default function AvatarShowcase() {
   const restingVisibility = useTransform(scrollYProgress, (pos) => (pos >= 0.995 ? "visible" : "hidden"));
   const quoteLine = "font-display font-semibold text-3xl sm:text-4xl xl:text-5xl tracking-tight leading-[1.15] text-center";
   const finalLine = quoteLine;
-  const halo = "0 0 22px rgba(30,12,30,0.55), 0 0 6px rgba(30,12,30,0.4)"; // the hero sits on a dark photo, so its text is white
+  const halo = "0 0 22px rgba(30,14,8,0.55), 0 0 6px rgba(30,14,8,0.4)"; // the hero sits on a dark photo, so its text is white
   // the first two lines sit up top, out of the glow; the closing line lands low, like a caption
   const quoteBox = "top-[20vh] left-1/2 -translate-x-1/2 z-20 pointer-events-none w-full max-w-[90vw] flex flex-col items-center";
   const finalBox = "top-[70vh] left-1/2 -translate-x-1/2 z-20 pointer-events-none w-full max-w-[90vw] flex flex-col items-center";
@@ -69,7 +69,7 @@ export default function AvatarShowcase() {
         >
           <span className="gic-rise">Intelligent,</span>
           <br />
-          <span className="gic-rise text-[#e9d5ff] font-light" style={{ animationDelay: "0.2s" }}>by design.</span>
+          <span className="gic-rise text-[#f2c9ae] font-light" style={{ animationDelay: "0.2s" }}>by design.</span>
         </h2>
         <p className="mt-5 sm:mt-7 text-left font-mono text-[10px] sm:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap" style={{ color: "#f8f5ef", textShadow: halo }}>
           <span>computer vision</span>

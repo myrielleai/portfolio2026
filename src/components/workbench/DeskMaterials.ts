@@ -495,8 +495,8 @@ export function createSmartphoneTexture(): THREE.CanvasTexture {
   // 1. Rich Deep OLED iOS Lockscreen Wallpaper (Vibrant High-Contrast Gradient Base)
   const bgGrad = ctx.createLinearGradient(0, 0, 512, 1024);
   bgGrad.addColorStop(0, "#0c0a29");
-  bgGrad.addColorStop(0.35, "#25124e");
-  bgGrad.addColorStop(0.7, "#3b074a");
+  bgGrad.addColorStop(0.35, "#3a1a10");
+  bgGrad.addColorStop(0.7, "#4a1f10");
   bgGrad.addColorStop(1, "#070c26");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, 512, 1024);
@@ -746,7 +746,7 @@ export function createSmartphoneTexture(): THREE.CanvasTexture {
 
 
 // 6. Sticky Note Texture with To-Do List
-export function createStickyNoteTexture(text?: string, color: string = "#e9d5ff"): THREE.CanvasTexture {
+export function createStickyNoteTexture(text?: string, color: string = "#f2c9ae"): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 512;
@@ -757,11 +757,11 @@ export function createStickyNoteTexture(text?: string, color: string = "#e9d5ff"
   ctx.fillRect(0, 0, 512, 512);
 
   // Top adhesive shadow strip
-  ctx.fillStyle = "rgba(126, 34, 206, 0.2)";
+  ctx.fillStyle = "rgba(150, 66, 31, 0.2)";
   ctx.fillRect(0, 0, 512, 45);
 
   // Ruled notebook lines
-  ctx.strokeStyle = "rgba(126, 34, 206, 0.2)";
+  ctx.strokeStyle = "rgba(150, 66, 31, 0.2)";
   ctx.lineWidth = 2;
   for (let y = 110; y < 500; y += 60) {
     ctx.beginPath();
@@ -771,13 +771,13 @@ export function createStickyNoteTexture(text?: string, color: string = "#e9d5ff"
   }
 
   // Header Title
-  ctx.fillStyle = "#3b0764";
+  ctx.fillStyle = "#4a1f10";
   ctx.font = "bold 38px 'Courier New', monospace, cursive";
   ctx.textAlign = "left";
   ctx.fillText("📌 TO DO", 45, 85);
 
   // Purple accent underline below title
-  ctx.strokeStyle = "#9333ea";
+  ctx.strokeStyle = "#b4532a";
   ctx.lineWidth = 3.5;
   ctx.beginPath();
   ctx.moveTo(45, 98);
@@ -797,18 +797,18 @@ export function createStickyNoteTexture(text?: string, color: string = "#e9d5ff"
   lines.forEach((line, idx) => {
     const y = 155 + idx * 58;
     if (line.startsWith("☑") || line.startsWith("[x]")) {
-      ctx.fillStyle = "#7e22ce"; // Purple for completed
+      ctx.fillStyle = "#96421f"; // Purple for completed
       ctx.fillText(line, 45, y);
 
       // Strikethrough line
-      ctx.strokeStyle = "rgba(126, 34, 206, 0.55)";
+      ctx.strokeStyle = "rgba(150, 66, 31, 0.55)";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(45, y - 8);
       ctx.lineTo(45 + ctx.measureText(line).width, y - 8);
       ctx.stroke();
     } else {
-      ctx.fillStyle = "#4c1d95";
+      ctx.fillStyle = "#5f2b17";
       ctx.fillText(line, 45, y);
     }
   });
@@ -1368,8 +1368,8 @@ export function createPhotostripTexture1(): THREE.CanvasTexture {
   ctx.clip();
 
   const g1 = ctx.createLinearGradient(frameX, y1, frameX, y1 + frameH);
-  g1.addColorStop(0, "#311042");
-  g1.addColorStop(0.4, "#9333ea");
+  g1.addColorStop(0, "#42200f");
+  g1.addColorStop(0.4, "#b4532a");
   g1.addColorStop(0.7, "#f97316");
   g1.addColorStop(1, "#fef08a");
   ctx.fillStyle = g1;
@@ -1382,7 +1382,7 @@ export function createPhotostripTexture1(): THREE.CanvasTexture {
   ctx.fill();
 
   // Silhouettes of 2 friends holding up peace signs & half heart
-  ctx.fillStyle = "#1e0b2e";
+  ctx.fillStyle = "#2a120a";
   // Person 1 (left)
   ctx.beginPath();
   ctx.arc(frameX + 75, y1 + 135, 22, 0, Math.PI * 2);
@@ -1390,7 +1390,7 @@ export function createPhotostripTexture1(): THREE.CanvasTexture {
   ctx.fillRect(frameX + 50, y1 + 155, 50, 60);
 
   ctx.lineWidth = 6;
-  ctx.strokeStyle = "#1e0b2e";
+  ctx.strokeStyle = "#2a120a";
   ctx.beginPath();
   ctx.moveTo(frameX + 60, y1 + 160);
   ctx.lineTo(frameX + 35, y1 + 120);
@@ -1511,7 +1511,7 @@ export function createPhotostripTexture1(): THREE.CanvasTexture {
   ctx.fillStyle = g4;
   ctx.fillRect(frameX, y4, frameW, frameH);
 
-  const confettiColors = ["#f43f5e", "#fbbf24", "#34d399", "#9333ea", "#ffffff"];
+  const confettiColors = ["#f43f5e", "#fbbf24", "#34d399", "#b4532a", "#ffffff"];
   for (let i = 0; i < 24; i++) {
     ctx.fillStyle = confettiColors[i % confettiColors.length];
     const cx = frameX + 15 + (i * 37) % (frameW - 30);

@@ -64,11 +64,11 @@ function WorksIndex({ ready }: { ready: boolean }) {
 function TitleCard({ item, small = false }: { item: WorkItem; small?: boolean }) {
   return (
     <span className="relative flex aspect-[16/10] w-full flex-col items-center justify-center gap-3 overflow-hidden bg-[#0b0b10] px-6 text-center">
-      <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(147,51,234,0.28),rgba(147,51,234,0)_60%)]" />
+      <span aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(180,83,42,0.28),rgba(180,83,42,0)_60%)]" />
       <span className={`relative font-display font-extrabold tracking-[-0.04em] text-white ${small ? "text-lg" : "text-5xl sm:text-6xl"}`}>{item.title}</span>
       {!small && <span className="relative max-w-md text-sm text-white/70">{item.subtitle}</span>}
       {item.inProgress && (
-        <span className={`relative rounded-full border border-[#c084fc]/60 font-mono font-semibold uppercase tracking-widest text-[#d8b4fe] ${small ? "px-2 py-0.5 text-[8px]" : "px-3 py-1 text-[10px]"}`}>
+        <span className={`relative rounded-full border border-[#d9805a]/60 font-mono font-semibold uppercase tracking-widest text-[#eab597] ${small ? "px-2 py-0.5 text-[8px]" : "px-3 py-1 text-[10px]"}`}>
           In progress
         </span>
       )}
@@ -235,7 +235,7 @@ function WorksFooterSection() {
 export default function AllWorksPage({ ready = true }: { ready?: boolean }) {
   return (
     <div
-      className="min-h-screen w-full font-sans selection:bg-purple-600 selection:text-white antialiased transition-colors duration-300 flex flex-col relative overflow-x-clip bg-[var(--bg)] text-[var(--text)]"
+      className="min-h-screen w-full font-sans selection:bg-terracotta-600 selection:text-white antialiased transition-colors duration-300 flex flex-col relative overflow-x-clip bg-[var(--bg)] text-[var(--text)]"
       style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
     >
       {/* Same floating navbar as the home page */}
@@ -255,7 +255,7 @@ export default function AllWorksPage({ ready = true }: { ready?: boolean }) {
               whileHover={{
                 y: -10,
                 scale: 1.15,
-                color: "#9333ea",
+                color: "#b4532a",
               }}
               className="inline-block transition-colors duration-200 cursor-default"
             >

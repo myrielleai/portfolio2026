@@ -26,9 +26,9 @@ const MAX_MS = 9000; // never holds the visitor longer than this, even on a bad 
 const DARK = "#161419";
 const FLOOD_MS = 850; // how long the light takes to swell over the whole screen
 
-// a circle from (x, y) that reaches every corner of the screen
-const coverRadius = (p: { x: number; y: number }) =>
-  Math.hypot(Math.max(p.x, window.innerWidth - p.x), Math.max(p.y, window.innerHeight - p.y)) + 24;
+// the glow's full width: its solid middle (55% of the radius) must reach every corner of the screen
+const floodSize = (p: { x: number; y: number }) =>
+  (2 * (Math.hypot(Math.max(p.x, window.innerWidth - p.x), Math.max(p.y, window.innerHeight - p.y)) + 24)) / 0.55;
 
 export default function Preloader({ onComplete }: PreloaderProps) {
   // the count lives in a ref and is painted straight onto the elements each frame, so the
@@ -164,7 +164,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
     };
   }, [isComplete]);
 
-  const halo = "0 0 22px rgba(30,12,30,0.55), 0 0 6px rgba(30,12,30,0.4)";
+  const halo = "0 0 22px rgba(30,14,8,0.55), 0 0 6px rgba(30,14,8,0.4)";
 
   return (
     <AnimatePresence>
@@ -178,7 +178,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           role="img"
           aria-label={`${portfolioData.name}, loading`}
         >
-          {/* The light: a warm halo with a lavender-white core, on the galaxy's spot */}
+          {/* The light: a warm halo with an ivory core, on the galaxy's spot */}
           {point && (
             <motion.div
               className="absolute inset-0 pointer-events-none"
@@ -193,7 +193,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
                   width: "min(90vmin, 900px)",
                   height: "min(90vmin, 900px)",
                   background:
-                    "radial-gradient(circle, rgba(255,190,130,0.22) 0%, rgba(214,140,90,0.10) 25%, rgba(120,70,140,0.04) 45%, rgba(120,70,140,0.015) 58%, transparent 70%)",
+                    "radial-gradient(circle, rgba(255,190,130,0.22) 0%, rgba(214,140,90,0.10) 25%, rgba(150,80,50,0.04) 45%, rgba(150,80,50,0.015) 58%, transparent 70%)",
                   transform: "translate(-50%, -50%) scale(0.15)",
                   opacity: 0.15,
                 }}
@@ -207,7 +207,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
                   width: 64,
                   height: 64,
                   background:
-                    "radial-gradient(circle, #ffffff 0%, #f3e8ff 22%, rgba(233,213,255,0.55) 42%, transparent 70%)",
+                    "radial-gradient(circle, #ffffff 0%, #fbe9dc 22%, rgba(242,201,174,0.55) 42%, transparent 70%)",
                   transform: "translate(-50%, -50%) scale(0.25)",
                   opacity: 0.35,
                 }}
@@ -215,18 +215,23 @@ export default function Preloader({ onComplete }: PreloaderProps) {
             </motion.div>
           )}
 
-          {/* At 100 the light swells from its spot until it covers the whole screen */}
+          {/* At 100 the light swells from its spot until it covers the whole screen. It's a soft
+              radial glow (solid in the middle, feathered at the rim) scaled up, so its edge stays
+              blurred the whole way out instead of reading as a hard disc. */}
           {point && (
             <motion.div
-              className="absolute inset-0 pointer-events-none"
+              className="absolute pointer-events-none rounded-full will-change-transform"
               style={{
-                background: `radial-gradient(circle at ${point.x}px ${point.y}px, #ffffff 0%, #fbf8ff 35%, #f1e7ff 100%)`,
+                left: point.x - floodSize(point) / 2,
+                top: point.y - floodSize(point) / 2,
+                width: floodSize(point),
+                height: floodSize(point),
+                background:
+                  "radial-gradient(circle closest-side, #fff9f3 0%, #fff6ee 55%, rgba(252,236,222,0.7) 70%, rgba(246,214,192,0.25) 85%, rgba(246,214,192,0) 100%)",
               }}
-              initial={{ clipPath: `circle(0px at ${point.x}px ${point.y}px)` }}
-              animate={{
-                clipPath: `circle(${leaving ? coverRadius(point) : 0}px at ${point.x}px ${point.y}px)`,
-              }}
-              transition={{ duration: leaving ? FLOOD_MS / 1000 : 0, ease: [0.7, 0, 0.25, 1] }}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={leaving ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
+              transition={{ duration: leaving ? FLOOD_MS / 1000 : 0, ease: [0.7, 0, 0.25, 1], opacity: { duration: 0.2 } }}
             />
           )}
 
@@ -243,7 +248,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
               aria-hidden="true"
             >
               <span ref={countRef}>00</span>
-              <span className="text-[#e9d5ff] text-[0.45em] align-top ml-1">%</span>
+              <span className="text-[#f2c9ae] text-[0.45em] align-top ml-1">%</span>
             </div>
             <p
               className="mt-5 sm:mt-7 font-mono text-[10px] sm:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap"
@@ -255,7 +260,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
 
           {/* A hairline along the bottom edge that fills with the count */}
           <div className="absolute left-0 right-0 bottom-0 h-px bg-white/10">
-            <div ref={barRef} className="h-full bg-[#e9d5ff]/70 origin-left" style={{ transform: "scaleX(0)" }} />
+            <div ref={barRef} className="h-full bg-[#f2c9ae]/70 origin-left" style={{ transform: "scaleX(0)" }} />
           </div>
         </motion.div>
       )}

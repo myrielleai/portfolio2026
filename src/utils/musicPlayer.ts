@@ -66,10 +66,10 @@ export const TRACKS: TrackInfo[] = [
     album: "Freudian",
     duration: 278,
     bpm: 68,
-    coverGradient: "from-[#9333ea] via-[#7c3aed] to-[#6d28d9]",
+    coverGradient: "from-[#b4532a] via-[#96421f] to-[#7f3418]",
     coverImage: "/streetcar-cover.webp",
-    bgGlow: "rgba(147, 51, 234, 0.4)",
-    accentColor: "#9333ea",
+    bgGlow: "rgba(180, 83, 42, 0.4)",
+    accentColor: "#b4532a",
     chords: [
       [207.65, 261.63, 311.13, 392.00], // Abmaj7
       [174.61, 207.65, 261.63, 311.13], // Fm7

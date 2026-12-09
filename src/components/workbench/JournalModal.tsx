@@ -68,7 +68,7 @@ export default function JournalModal({ isOpen, onClose }: JournalModalProps) {
             >
               {/* LEFT PAGE: journal entry */}
               <div className={`${paper} md:overflow-y-auto`}>
-                <div className="pointer-events-none absolute inset-y-0 left-12 w-px bg-[#9333ea]/25" />
+                <div className="pointer-events-none absolute inset-y-0 left-12 w-px bg-[#b4532a]/25" />
                 <div className="flex items-baseline justify-between pl-8">
                   <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#2b2118]/50">{ENTRY.date}</span>
                   <span className="font-caveat text-lg text-[#2b2118]/40">pg. 1</span>
@@ -82,11 +82,11 @@ export default function JournalModal({ isOpen, onClose }: JournalModalProps) {
                 </div>
                 {/* a little leaf sketch taped to the page */}
                 <div className="relative ml-8 mt-6 inline-block -rotate-3 bg-white p-2 pb-6 shadow-md">
-                  <span className="absolute -top-2 left-1/2 h-4 w-14 -translate-x-1/2 rotate-2 bg-[#ede4ff]/90" />
+                  <span className="absolute -top-2 left-1/2 h-4 w-14 -translate-x-1/2 rotate-2 bg-[#f6e3d7]/90" />
                   <svg viewBox="0 0 120 90" className="h-20 w-28" fill="none" stroke="#2f5d33" strokeWidth="1.6" strokeLinecap="round">
                     <path d="M60 84 C30 70 22 40 60 8 C98 40 90 70 60 84 Z" fill="#e6f0dc" />
                     <path d="M60 84 V20 M60 40 L46 30 M60 52 L74 42 M60 64 L46 56 M60 30 L70 24" />
-                    <rect x="66" y="44" width="22" height="18" stroke="#9333ea" strokeDasharray="3 2" />
+                    <rect x="66" y="44" width="22" height="18" stroke="#b4532a" strokeDasharray="3 2" />
                   </svg>
                   <span className="absolute bottom-1 left-0 right-0 text-center font-caveat text-sm text-[#2b2118]/70">lesion found :)</span>
                 </div>
@@ -116,13 +116,13 @@ export default function JournalModal({ isOpen, onClose }: JournalModalProps) {
                 </ul>
                 {/* doodles */}
                 <div className="mt-6 flex items-end justify-between">
-                  <svg viewBox="0 0 70 60" className="h-14 w-16 -rotate-6" fill="none" stroke="#7c3aed" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <svg viewBox="0 0 70 60" className="h-14 w-16 -rotate-6" fill="none" stroke="#96421f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M14 26 h32 l-3 22 a4 4 0 0 1 -4 3 h-18 a4 4 0 0 1 -4 -3 Z" />
                     <path d="M46 30 c8 0 8 10 0 10" />
                     <path d="M23 20 c-2 -4 2 -6 0 -10 M32 20 c-2 -4 2 -6 0 -10" />
                   </svg>
                   <span className="rotate-2 font-caveat text-xl text-[#2b2118]/60">more pages coming soon…</span>
-                  <svg viewBox="0 0 60 50" className="h-11 w-14 rotate-6" fill="none" stroke="#7c3aed" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <svg viewBox="0 0 60 50" className="h-11 w-14 rotate-6" fill="none" stroke="#96421f" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M8 40 C6 26 14 16 28 16 C42 16 52 26 50 40 Z" />
                     <path d="M16 20 L14 8 L24 16 M40 16 L46 8 L44 20" />
                     <path d="M20 30 q3 2 6 0 M32 30 q3 2 6 0" />

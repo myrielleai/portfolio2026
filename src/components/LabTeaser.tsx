@@ -164,7 +164,7 @@ export default function LabTeaser({ onEnterLab }: LabTeaserProps) {
                 onMouseEnter={() => playHoverSound()}
                 onClick={openNote}
                 aria-label="Open the note"
-                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#9333ea] text-white shadow-lg transition-colors hover:bg-[#7c3aed]"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#b4532a] text-white shadow-lg transition-colors hover:bg-[#96421f]"
               >
                 <Mail className="h-4 w-4" />
                 {!noteRead && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#ff453a] ring-2 ring-black/60" />}
@@ -202,10 +202,10 @@ export default function LabTeaser({ onEnterLab }: LabTeaserProps) {
               >
                 <button
                   onClick={openNote}
-                  className="flex w-full items-center gap-3 rounded-[22px] border border-white/25 bg-[#9333ea]/90 px-3.5 py-3 text-left shadow-[0_18px_40px_-12px_rgba(40,10,80,0.6)] backdrop-blur-xl cursor-pointer"
+                  className="flex w-full items-center gap-3 rounded-[22px] border border-white/25 bg-[#b4532a]/90 px-3.5 py-3 text-left shadow-[0_18px_40px_-12px_rgba(70,25,10,0.6)] backdrop-blur-xl cursor-pointer"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-white shadow-sm">
-                    <Mail className="h-5 w-5 text-[#9333ea]" />
+                    <Mail className="h-5 w-5 text-[#b4532a]" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
@@ -293,7 +293,7 @@ export default function LabTeaser({ onEnterLab }: LabTeaserProps) {
                           playClickSound();
                           setNoteOpen(false);
                         }}
-                        className="group inline-flex items-center gap-2 font-caveat text-2xl font-bold text-[#7c3aed] transition-colors hover:text-[#5b21b6]"
+                        className="group inline-flex items-center gap-2 font-caveat text-2xl font-bold text-[#96421f] transition-colors hover:text-[#7a361b]"
                       >
                         <span className="relative">
                           back to the desk

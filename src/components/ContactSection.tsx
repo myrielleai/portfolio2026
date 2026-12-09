@@ -8,7 +8,7 @@ export default function ContactSection() {
     <section id="get-in-touch" className="w-full bg-[var(--bg)] transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-6 lg:px-12 py-20 lg:py-32">
         <div className="rounded-[28px] border border-[var(--border)] bg-[var(--surface-muted)] p-3.5">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 rounded-[20px] bg-[var(--surface)] p-6 sm:p-10 lg:p-14 shadow-[0_2px_10px_rgba(20,18,40,0.06)]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 rounded-[20px] bg-[var(--surface)] p-6 sm:p-10 lg:p-14 shadow-[0_2px_10px_rgba(36,22,16,0.06)]">
             <div className="lg:col-span-5">
               <h2 className="reveal font-display font-bold tracking-tight text-[var(--heading)] text-3xl sm:text-5xl leading-[1.1]">
                 Have a project in mind?

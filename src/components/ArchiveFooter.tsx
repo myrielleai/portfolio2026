@@ -16,7 +16,7 @@ interface Particle {
 }
 
 const PARTICLE_CHARS = ["✨", "✦", "★", "✹", "⚡︎", "♦"];
-const ACCENT_COLORS = ["#9333ea", "#f59e0b", "#ec4899", "#3b82f6", "#10b981"];
+const ACCENT_COLORS = ["#b4532a", "#f59e0b", "#ec4899", "#3b82f6", "#10b981"];
 
 export default function ArchiveFooter() {
   const { theme } = useTheme();
@@ -63,7 +63,7 @@ export default function ArchiveFooter() {
 
     // Direct DOM updates for smooth 60fps performance
     if (glowRef.current) {
-      glowRef.current.style.background = `radial-gradient(500px circle at ${xPct}% ${yPct}%, rgba(147, 51, 234, 0.08), transparent 70%)`;
+      glowRef.current.style.background = `radial-gradient(500px circle at ${xPct}% ${yPct}%, rgba(180, 83, 42, 0.08), transparent 70%)`;
     }
 
     if (spotlightImgLayerRef.current) {
@@ -73,7 +73,7 @@ export default function ArchiveFooter() {
     }
 
     if (spotlightRingRef.current) {
-      spotlightRingRef.current.style.background = `radial-gradient(320px circle at ${x}px ${y}px, rgba(245, 158, 11, 0.16), rgba(147, 51, 234, 0.1) 50%, transparent 80%)`;
+      spotlightRingRef.current.style.background = `radial-gradient(320px circle at ${x}px ${y}px, rgba(245, 158, 11, 0.16), rgba(180, 83, 42, 0.1) 50%, transparent 80%)`;
     }
   };
 
@@ -191,7 +191,7 @@ export default function ArchiveFooter() {
           isHovering && !isFullRevealed ? "opacity-100" : "opacity-0"
         }`}
         style={{
-          background: `radial-gradient(320px circle at 50% 50%, rgba(245, 158, 11, 0.16), rgba(147, 51, 234, 0.1) 50%, transparent 80%)`,
+          background: `radial-gradient(320px circle at 50% 50%, rgba(245, 158, 11, 0.16), rgba(180, 83, 42, 0.1) 50%, transparent 80%)`,
         }}
       />
 
@@ -203,7 +203,7 @@ export default function ArchiveFooter() {
         ref={glowRef}
         className="absolute inset-0 pointer-events-none transition-opacity duration-300 opacity-40"
         style={{
-          background: `radial-gradient(500px circle at 50% 50%, rgba(147, 51, 234, 0.08), transparent 70%)`,
+          background: `radial-gradient(500px circle at 50% 50%, rgba(180, 83, 42, 0.08), transparent 70%)`,
         }}
       />
 
@@ -253,7 +253,7 @@ export default function ArchiveFooter() {
                   y: -14,
                   scale: 1.18,
                   rotate: (index % 2 === 0 ? 1 : -1) * 6,
-                  color: "#9333ea",
+                  color: "#b4532a",
                 }}
                 transition={{ type: "spring", stiffness: 450, damping: 14 }}
                 className={`inline-block transition-colors duration-200 ${

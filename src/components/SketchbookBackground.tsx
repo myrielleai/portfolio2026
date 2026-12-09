@@ -87,15 +87,15 @@ export default function SketchbookBackground({ onEggFound }: SketchbookBackgroun
 
       if (isEggLit) {
         const glow = c.createRadialGradient(0, 0, 5, 0, 0, 70);
-        glow.addColorStop(0, "rgba(147, 51, 234, 0.25)");
-        glow.addColorStop(1, "rgba(147, 51, 234, 0)");
+        glow.addColorStop(0, "rgba(180, 83, 42, 0.25)");
+        glow.addColorStop(1, "rgba(180, 83, 42, 0)");
         c.fillStyle = glow;
         c.beginPath();
         c.arc(0, 0, 70, 0, Math.PI * 2);
         c.fill();
 
         c.font = "900 18px 'Casual', sans-serif";
-        c.fillStyle = "#581c87";
+        c.fillStyle = "#5f2b17";
         c.textAlign = "center";
         c.textBaseline = "middle";
         c.fillText("you found me ;) ", 0, 0);
@@ -207,9 +207,9 @@ export default function SketchbookBackground({ onEggFound }: SketchbookBackgroun
           mouse.y,
           spotlightRadius
         );
-        beamGlow.addColorStop(0, "rgba(147, 51, 234, 0.06)");
-        beamGlow.addColorStop(0.7, "rgba(147, 51, 234, 0.02)");
-        beamGlow.addColorStop(1, "rgba(147, 51, 234, 0)");
+        beamGlow.addColorStop(0, "rgba(180, 83, 42, 0.06)");
+        beamGlow.addColorStop(0.7, "rgba(180, 83, 42, 0.02)");
+        beamGlow.addColorStop(1, "rgba(180, 83, 42, 0)");
         ctx.fillStyle = beamGlow;
         ctx.fill();
 
