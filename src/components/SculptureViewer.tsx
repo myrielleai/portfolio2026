@@ -310,6 +310,7 @@ uniform float uHasPhoto;
 uniform vec2 uHead;        // the head's spot in the photo (texture coords): the zoom closes in on it
 uniform float uPhotoZoom;  // 1 at rest, grows as you scroll
 uniform vec2 uPan;         // slides the photo so the head drifts to the centre as the camera flies in
+uniform vec2 uOff;         // shifts the crop sideways on narrow screens so the head stays in view
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
   for (int i = 0; i < 4; i++) { v += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; }
@@ -343,7 +344,7 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   float sa = uRes.x / uRes.y;
   vec2 sc = sa > uPhotoAspect ? vec2(1.0, uPhotoAspect / sa) : vec2(sa / uPhotoAspect, 1.0);
-  vec2 puv = (uv + uPan - 0.5) * sc * 0.96 + 0.5;
+  vec2 puv = (uv + uPan - 0.5) * sc * 0.96 + 0.5 + uOff;
   puv = uHead + (puv - uHead) / uPhotoZoom; // scrolling zooms into the photo, towards the head
   puv += vec2(0.01 * sin(uTime * 0.05), 0.008 * cos(uTime * 0.04));
   vec3 photo = texture2D(uPhoto, puv).rgb * (0.92 - 0.18 * uGlow);
@@ -487,6 +488,7 @@ export default function SculptureViewer() {
         uHead: { value: new THREE.Vector2(0.525, 0.79) },
         uPhotoZoom: { value: 1 },
         uPan: { value: new THREE.Vector2() },
+        uOff: { value: new THREE.Vector2() },
       },
       vertexShader: voidVert,
       fragmentShader: voidFrag,
@@ -684,7 +686,7 @@ export default function SculptureViewer() {
     const gap = new THREE.Vector3();
     const godHome = new THREE.Vector2();
 
-    const HEAD_U = 0.525, HEAD_V = 0.21;
+    const HEAD_U = 0.64, HEAD_V = 0.345;
     voidMat.uniforms.uHead.value.set(HEAD_U, 1 - HEAD_V); // the head in hero-photo.webp, as fractions of its width / height
     const build = () => {
       W = Math.max(1, container.clientWidth);
@@ -716,7 +718,11 @@ export default function SculptureViewer() {
       const pa = voidMat.uniforms.uPhotoAspect.value as number;
       const sa = W / H;
       const scx = sa > pa ? 1 : sa / pa, scy = sa > pa ? pa / sa : 1;
-      const ux = (HEAD_U - 0.5) / (scx * 0.96) + 0.5;
+      // On narrow screens only a slice of the photo's width shows, so slide the crop toward the head
+      const slack = Math.max(0, 0.5 - (scx * 0.96) / 2);
+      const offX = Math.max(-slack, Math.min(slack, HEAD_U - 0.5));
+      voidMat.uniforms.uOff.value.set(offX, 0);
+      const ux = (HEAD_U - 0.5 - offX) / (scx * 0.96) + 0.5;
       const uy = Math.min(0.88, (1 - HEAD_V - 0.5) / (scy * 0.96) + 0.5); // keep it clear of the navbar on very wide screens
       gap.set(W * Math.min(0.9, Math.max(0.1, ux)), H * uy, 0);
       stage.position.copy(gap);
