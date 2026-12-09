@@ -24,6 +24,11 @@ const MAX_MS = 9000; // never holds the visitor longer than this, even on a bad 
 // sitting exactly where the hero's galaxy will be. At 100 the dark fades and the point hands
 // over to the galaxy, while the count in the lower left gives way to the hero title.
 const DARK = "#161419";
+const FLOOD_MS = 850; // how long the light takes to swell over the whole screen
+
+// a circle from (x, y) that reaches every corner of the screen
+const coverRadius = (p: { x: number; y: number }) =>
+  Math.hypot(Math.max(p.x, window.innerWidth - p.x), Math.max(p.y, window.innerHeight - p.y)) + 24;
 
 export default function Preloader({ onComplete }: PreloaderProps) {
   // the count lives in a ref and is painted straight onto the elements each frame, so the
@@ -108,14 +113,15 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         paint(pct);
       }
       if (shown >= 100) {
-        // hold on 100 for a beat, then let the dark fade into the hero
+        // hold on 100 for a beat, then the light swells until it fills the screen, and the white
+        // fades away to reveal the hero (its title starts rising as the white lifts)
         finishTimer = window.setTimeout(() => {
           setLeaving(true);
-          setIntroPhase("done");
           finishTimer = window.setTimeout(() => {
+            setIntroPhase("done");
             setIsComplete(true);
             doneRef.current();
-          }, 260);
+          }, FLOOD_MS);
         }, 220);
         return;
       }
@@ -166,7 +172,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: 0.75, ease: [0.4, 0, 0.2, 1] }}
           className="fixed inset-0 z-[200] overflow-hidden pointer-events-auto select-none"
           style={{ backgroundColor: DARK }}
           role="img"
@@ -176,8 +182,6 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           {point && (
             <motion.div
               className="absolute inset-0 pointer-events-none"
-              animate={leaving ? { opacity: 0, scale: 1.25 } : { opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
               style={{ transformOrigin: `${point.x}px ${point.y}px` }}
             >
               <div
@@ -209,6 +213,21 @@ export default function Preloader({ onComplete }: PreloaderProps) {
                 }}
               />
             </motion.div>
+          )}
+
+          {/* At 100 the light swells from its spot until it covers the whole screen */}
+          {point && (
+            <motion.div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background: `radial-gradient(circle at ${point.x}px ${point.y}px, #ffffff 0%, #fbf8ff 35%, #f1e7ff 100%)`,
+              }}
+              initial={{ clipPath: `circle(0px at ${point.x}px ${point.y}px)` }}
+              animate={{
+                clipPath: `circle(${leaving ? coverRadius(point) : 0}px at ${point.x}px ${point.y}px)`,
+              }}
+              transition={{ duration: leaving ? FLOOD_MS / 1000 : 0, ease: [0.7, 0, 0.25, 1] }}
+            />
           )}
 
           {/* The count, in the hero title's spot in the lower left; it gives way to the title */}
