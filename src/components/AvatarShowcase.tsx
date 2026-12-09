@@ -16,7 +16,7 @@ export default function AvatarShowcase() {
   // browser's native scroll timeline, which mis-maps the range under Lenis and lets the text fade back in.
   const ramp = (v: number, a: number, b: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 
-  // Designer // Developer: drifts up and fades out over the first third of the hero, then is fully hidden
+  // Hero title (Intelligent, by design.): drifts up and fades out over the first third of the hero, then is fully hidden
   const designerOpacity = useTransform(scrollYProgress, (v) => 1 - ramp(v, 0.06, 0.26));
   const designerVisibility = useTransform(scrollYProgress, (v) => (v >= 0.27 ? "hidden" : "visible"));
 
@@ -54,7 +54,7 @@ export default function AvatarShowcase() {
       {/* 3D Parametric Computational Architectural Sculpture */}
       <SculptureViewer />
 
-      {/* DESIGNER // DEVELOPER: big, on two lines, in the lower-left corner, with the subtitle under
+      {/* INTELLIGENT, BY DESIGN.: big, on two lines, in the lower-left corner, name above and skills under
           it. It stays where it is while you scroll and simply fades out. */}
       <motion.div
         style={{
@@ -63,14 +63,18 @@ export default function AvatarShowcase() {
         }}
         className="fixed left-5 sm:left-10 lg:left-14 bottom-10 sm:bottom-12 lg:bottom-14 z-20 pointer-events-none max-w-[92vw]"
       >
+        <p className="mb-4 sm:mb-6 text-left font-mono text-[10px] sm:text-xs font-medium uppercase tracking-[0.12em] sm:tracking-[0.32em] whitespace-nowrap text-[#f8f5ef]/75" style={{ textShadow: halo }}>
+          <span className="gic-rise">Myrielle Jerusalem</span>
+          <span className="mx-2 sm:mx-3 text-[#f8f5ef]/50">/</span>
+          <span className="gic-rise" style={{ animationDelay: "0.08s" }}>AI engineer and designer</span>
+        </p>
         <h2
           className="font-display text-[clamp(3.4rem,10vw,10rem)] font-bold tracking-[-0.03em] text-left leading-[0.92]"
           style={{ color: "#f8f5ef", textShadow: halo }}
         >
-          <span className="gic-rise">Designer</span>{" "}
-          <span className="gic-rise text-[#e9d5ff] font-light opacity-80" style={{ animationDelay: "0.12s" }}>//</span>
+          <span className="gic-rise">Intelligent,</span>
           <br />
-          <span className="gic-rise" style={{ animationDelay: "0.24s" }}>Developer</span>
+          <span className="gic-rise text-[#e9d5ff] font-light" style={{ animationDelay: "0.2s" }}>by design.</span>
         </h2>
         <p className="mt-5 sm:mt-7 text-left font-mono text-[10px] sm:text-sm font-medium uppercase tracking-[0.18em] sm:tracking-[0.32em] whitespace-nowrap text-[#f8f5ef]/70" style={{ textShadow: halo }}>
           <span className="text-[#e9d5ff]">computer vision</span>
