@@ -95,7 +95,7 @@ export default function App() {
     // Lenis smooth scroll. lerp-based (frame-rate independent) feels more natural than a fixed
     // duration curve, and touch devices keep native momentum scrolling (syncTouch off).
     const lenis = new Lenis({
-      lerp: prefersReducedMotion ? 1 : 0.085,
+      lerp: prefersReducedMotion ? 1 : 0.12, // a touch quicker to follow the wheel, so scrolling doesn't feel delayed
       smoothWheel: !prefersReducedMotion,
       wheelMultiplier: 1,
       touchMultiplier: 1,

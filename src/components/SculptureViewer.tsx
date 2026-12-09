@@ -4,7 +4,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useTheme } from "./ThemeContext";
-import { HEAD_U, HEAD_V, heroGlowPoint } from "../utils/heroAnchor";
+import { HEAD_U, HEAD_V, HERO_PHOTO, heroGlowPoint } from "../utils/heroAnchor";
 
 /*
   Hero: two hands reaching for each other (after Michelangelo), meeting at the centre of the
@@ -447,7 +447,15 @@ export default function SculptureViewer() {
     const blend = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
 
     const isCoarse = window.matchMedia("(pointer: coarse)").matches;
-    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" }); // soft dots and a blurred photo gain nothing from MSAA, and it is the costliest pass
+    // Some browsers can't run WebGL (locked-down work laptops, old machines, some in-app browsers).
+    // There the hero falls back to the still photo instead of taking the whole page down with it.
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" }); // soft dots and a blurred photo gain nothing from MSAA, and it is the costliest pass
+    } catch {
+      container.style.background = `#161419 url(${HERO_PHOTO}) ${HEAD_U * 100}% ${HEAD_V * 100}% / cover no-repeat`;
+      return;
+    }
     // 1.25× looks the same for soft painted hands and drifting dots, and draws ~45% fewer pixels
     // than 2× on Retina screens, which is most of the hero's cost
     const maxDpr = Math.min(window.devicePixelRatio, 1.25);
@@ -496,7 +504,7 @@ export default function SculptureViewer() {
       depthWrite: false,
       depthTest: false,
     });
-    loader.load("/hero-photo.webp", (tex) => {
+    loader.load(HERO_PHOTO, (tex) => {
       tex.colorSpace = THREE.NoColorSpace;
       tex.minFilter = THREE.LinearFilter;
       tex.generateMipmaps = false;
@@ -687,7 +695,7 @@ export default function SculptureViewer() {
     const gap = new THREE.Vector3();
     const godHome = new THREE.Vector2();
 
-    voidMat.uniforms.uHead.value.set(HEAD_U, 1 - HEAD_V); // the head in hero-photo.webp, as fractions of its width / height
+    voidMat.uniforms.uHead.value.set(HEAD_U, 1 - HEAD_V); // the head in the hero photo, as fractions of its width / height
     const build = () => {
       W = Math.max(1, container.clientWidth);
       H = Math.max(1, container.clientHeight);
@@ -796,7 +804,7 @@ export default function SculptureViewer() {
       // easing by elapsed time rather than per frame, so it feels the same at 60 Hz and 120 Hz
       const dt = Math.min(rawDt, 0.05);
       const ease = (k: number) => 1 - Math.exp(-k * dt);
-      smoothP += (scrollProgressRef.current - smoothP) * ease(6.3);
+      smoothP += (scrollProgressRef.current - smoothP) * ease(10); // Lenis already smooths the scroll, so this only takes the edge off
       const p = smoothP;
 
       const zoom = sstep(p, 0.03, 0.5); // the camera flies into the gap

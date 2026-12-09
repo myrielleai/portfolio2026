@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react
 import { motion, AnimatePresence } from "framer-motion";
 import { portfolioData } from "../data/portfolioData";
 import { setIntroPhase } from "../utils/intro";
-import { heroGlowPoint } from "../utils/heroAnchor";
+import { HERO_PHOTO, heroGlowPoint } from "../utils/heroAnchor";
 
 interface PreloaderProps {
   onComplete: () => void;
@@ -14,7 +14,7 @@ const assetsFor = (path: string) => {
   const p = path.replace(/\/$/, "") || "/";
   if (p === "/works") return ["/deepleaf.webp", "/bookswap.webp", "/project2.webp"];
   if (p === "/lab") return [];
-  return ["/hero-photo.webp"];
+  return [HERO_PHOTO];
 };
 const MIN_MS = 1300; // never flashes by faster than this, even from cache
 const MAX_MS = 9000; // never holds the visitor longer than this, even on a bad connection

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Maximize2, Minimize2 } from "lucide-react";
 import { playClickSound, playHoverSound } from "../utils/audio";
+import WebGLBoundary from "./WebGLBoundary";
 
 // The 3D desk is heavy — load its code only when the section gets close to the screen
 const WorkbenchCanvas = lazy(() => import("./workbench/WorkbenchCanvas"));
@@ -146,9 +147,11 @@ export default function LabTeaser({ onEnterLab }: LabTeaserProps) {
           data-lenis-prevent={expanded ? "" : undefined}
         >
           {shouldMount ? (
-            <Suspense fallback={<FramePlaceholder />}>
-              <WorkbenchCanvas onEnterLab={onEnterLab} onBeforeNavigate={leaveFullscreen} />
-            </Suspense>
+            <WebGLBoundary fallback={<FramePlaceholder />}>
+              <Suspense fallback={<FramePlaceholder />}>
+                <WorkbenchCanvas onEnterLab={onEnterLab} onBeforeNavigate={leaveFullscreen} />
+              </Suspense>
+            </WebGLBoundary>
           ) : (
             <FramePlaceholder />
           )}
