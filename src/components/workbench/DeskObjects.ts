@@ -1,20 +1,8 @@
 import * as THREE from "three";
 import {
-  createWalnutWoodTexture,
-  createMacbookScreenTexture,
   createMacbookKeyboardTexture,
-  createLeatherJournalTexture,
   createDottedPageTexture,
-  createSmartphoneTexture,
   createStickyNoteTexture,
-  createMatchaLiquidTexture,
-  createWindowShadowTexture,
-  createCorkTexture,
-  createFeltPadTexture,
-  createPictureFramePhotoTexture,
-  createPhotostripTexture1,
-  createPhotostripTexture2,
-  createGlobeTexture,
   createSoftShadowTexture,
   createStaedtlerPencilTexture,
   createStaedtlerNorisTexture
@@ -95,6 +83,14 @@ export function createAppleLogoShape(): { body: THREE.Shape; leaf: THREE.Shape }
   return { body, leaf };
 }
 
+// Stand-in for textures that WorkbenchCanvas replaces or whose meshes it hides. Painting the
+// originals took a good part of the desk's set-up time only to be thrown away.
+const spareTexture = () => {
+  const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  t.needsUpdate = true;
+  return t;
+};
+
 export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles {
   const deskGroup = new THREE.Group();
   scene.add(deskGroup);
@@ -102,7 +98,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   // ----------------------------------------------------
   // 1. Walnut Wood Table Top (Base)
   // ----------------------------------------------------
-  const woodTexture = createWalnutWoodTexture();
+  const woodTexture = spareTexture() /* repainted as honey oak in WorkbenchCanvas */;
   woodTexture.repeat.set(2, 2);
 
   const deskGeom = new THREE.BoxGeometry(16, 10, 0.4);
@@ -119,7 +115,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   // ----------------------------------------------------
   // 1b. Cozy Warm Felt Desk Pad
   // ----------------------------------------------------
-  const feltTexture = createFeltPadTexture();
+  const feltTexture = spareTexture() /* replaced by the desk mat texture */;
   const feltGeom = new THREE.BoxGeometry(10.2, 7.0, 0.04);
   const feltMat = new THREE.MeshStandardMaterial({
     map: feltTexture,
@@ -224,7 +220,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   macbookLid.add(appleLogoMesh);
 
   // Screen Display Texture (Laptop Coding on Outer Back Lid, visible in workbench view)
-  const screenTexture = createMacbookScreenTexture();
+  const screenTexture = spareTexture() /* replaced by the DeepLeaf screenshot */;
   screenTexture.repeat.set(-1, 1);
   screenTexture.offset.set(1, 0);
   const screenDisplayGeom = new THREE.PlaneGeometry(3.4, 2.2);
@@ -318,7 +314,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   journalCover.position.set(-1.1, 0, 0.1);
   journalGroup.add(journalCover);
 
-  const leatherTexture = createLeatherJournalTexture();
+  const leatherTexture = spareTexture() /* replaced by the cybersigil cover */;
   const coverGeom = new THREE.BoxGeometry(2.2, 3.2, 0.03);
   coverGeom.translate(1.1, 0, 0.015);
   const coverMat = new THREE.MeshStandardMaterial({
@@ -458,7 +454,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   deskGroup.add(mugGroup);
 
   // Cozy Cork Coaster Under Mug
-  const corkTexture = createCorkTexture();
+  const corkTexture = spareTexture() /* old coaster, hidden */;
   const coasterGeom = new THREE.CylinderGeometry(0.85, 0.85, 0.06, 32);
   coasterGeom.rotateX(Math.PI / 2);
   const coasterMat = new THREE.MeshStandardMaterial({
@@ -527,7 +523,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
 
   // Artisanal Matcha Latte Liquid Surface (Recessed inside the green mug interior)
   const liquidGeom = new THREE.CircleGeometry(0.58, 64);
-  const matchaTexture = createMatchaLiquidTexture();
+  const matchaTexture = spareTexture() /* old mug, hidden */;
   const liquidMat = new THREE.MeshStandardMaterial({
     map: matchaTexture,
     roughness: 0.2,
@@ -766,7 +762,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   phoneGroup.add(volDownMesh);
 
   // 6. iPhone Display Screen (Front Face, +Z direction)
-  const phoneTexture = createSmartphoneTexture();
+  const phoneTexture = spareTexture() /* old phone, hidden */;
   const phoneScreenGeom = new THREE.PlaneGeometry(1.14, 2.36);
   const phoneScreenMat = new THREE.MeshStandardMaterial({
     map: phoneTexture,
@@ -1559,7 +1555,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   pictureFrameGroup.add(rebateMesh);
 
   // Photo / image surface (sits inside the frame)
-  const photoTexture = createPictureFramePhotoTexture();
+  const photoTexture = spareTexture() /* old photo frame, hidden */;
   const photoGeom = new THREE.PlaneGeometry(innerW, innerH);
   const photoMat = new THREE.MeshStandardMaterial({
     map: photoTexture,
@@ -1606,8 +1602,8 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   });
 
   // --- 2 Photobooth Photostrips on the right side of the picture frame ---
-  const stripTex1 = createPhotostripTexture1();
-  const stripTex2 = createPhotostripTexture2();
+  const stripTex1 = spareTexture() /* repainted by createStripTexture */;
+  const stripTex2 = spareTexture() /* repainted by createStripTexture */;
 
   const stripWidth = 0.44;
   const stripHeight = 1.60;
@@ -1923,7 +1919,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   globeGroup.add(globeTiltGroup);
 
   // Map Texture & Sphere Geometry
-  const globeTexture = createGlobeTexture();
+  const globeTexture = spareTexture() /* old globe, hidden */;
   const globeSphereGeom = new THREE.SphereGeometry(0.68, 64, 64);
   const globeSphereMat = new THREE.MeshStandardMaterial({
     map: globeTexture,
@@ -2700,7 +2696,7 @@ export function buildWorkbenchScene(scene: THREE.Scene): WorkbenchObjectHandles 
   // ----------------------------------------------------
   // 13. Afternoon Window Light & Shadow Projection Surface
   // ----------------------------------------------------
-  const windowTexture = createWindowShadowTexture();
+  const windowTexture = spareTexture() /* replaced by the sunbeam texture */;
   const windowLightGeom = new THREE.PlaneGeometry(16, 11);
   const windowLightMat = new THREE.MeshBasicMaterial({
     map: windowTexture,

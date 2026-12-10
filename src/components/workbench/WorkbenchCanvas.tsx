@@ -17,8 +17,8 @@ import MatchaDialogue from "./MatchaDialogue";
 import RubiksDialogue from "./RubiksDialogue";
 import ChessDialogue from "./ChessDialogue";
 import InfoCard, { type InfoCardContent } from "./InfoCard";
-import { buildDeskLamp, buildIphone18ProMax, buildPolaroidStack, buildPothos, createFramePhotoTexture, createLockScreenTexture, createStripTexture } from "./DeskPersonal";
-import { buildAirpods, buildCat, buildChess, buildGlobe, buildGlowPool, buildPencilCase, createCybersigilJournalTexture, roundedRect, buildJewelryDish, buildMatcha, buildMiataDisplay, buildRubiks, buildScissors } from "./DeskRedesign";
+import { buildMushroomLamp, buildIphone18ProMax, buildPothos, createLockScreenTexture } from "./DeskPersonal";
+import { buildAirpods, buildCat, buildGlobe, buildGlowPool, buildPencilCase, createLeatherJournalTexture, roundedRect, buildJewelryDish, buildMatcha, buildMiataDisplay, buildRubiks } from "./DeskRedesign";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { useTheme } from "../ThemeContext";
 import { playClickSound, playHoverSound, playToggleSound } from "../../utils/audio";
@@ -54,17 +54,14 @@ const ALIAS: Record<string, string> = {
 // Hover label for each object (order = order of hint dots)
 const LABELS: Record<string, string> = {
   laptop: "Laptop · my projects",
-  plant: "Plant",
+  plant: "Golden pothos",
   journal: "Journal",
   phone: "Phone",
   matcha: "Matcha",
   pencil: "Pencil",
   stickyNotes: "Sticky notes",
   earbuds: "Earbuds",
-  scissors: "Scissors",
-  lamp: "Desk lamp",
-  frame: "Polaroids",
-  chess: "Chess",
+  lamp: "Mushroom lamp",
   globe: "Globe",
   cat: "Cat",
   silver: "Silver",
@@ -79,33 +76,42 @@ const FOUND_KEY = "workbench-found";
 
 // Desk arrangement: [x, y, rotationZ] in desk units. Nothing overlaps; the strip below the mat stays clear for dialogues.
 const DESK_LAYOUT: Record<string, [number, number, number]> = {
-  macbook: [0.0, -0.4, -0.06],
-  books: [-3.75, 0.55, 0.2],
-  journal: [-3.62, 0.62, 0.3],
-  pencil: [-2.4, -2.33, 1.571],
-  pencil2: [-2.4, -2.55, 1.571],
-  pen: [-2.33, -2.78, 1.571],
-  scissors: [-4.55, -2.75, 0.2],
-  rubiks: [-6.4, -3.0, 0.45],
-  globe: [-6.9, -1.2, 0.3],
-  lamp: [-7.2, 2.6, 0.12], // head aims at the journal
-  frame: [-0.6, 3.6, -0.08],
-  stickyNotes: [4.1, 4.0, -0.18],
-  mug: [2.9, 2.6, 0],
-  plant: [6.4, 3.6, 0.4],
-  chess: [4.25, 0.85, 0.35],
-  jewelry: [6.8, -1.3, 0.3],
-  phone: [1.18, -2.66, 1.5],
-  earbuds: [5.4, -2.9, 0.8],
-  cat: [3.86, -1.95, 0.1],
-  miata: [7.3, -3.4, -0.75],
+  // On the mat (centre line y = -0.45): journal · laptop, with the pencil case standing upright
+  // just past the mat's right end
+  macbook: [0.0, -0.35, 0],
+  books: [-4.33, -0.52, 0],
+  journal: [-4.2, -0.45, 0],
+  // pencils sit in the upright case at (7.25, -0.45)
+  pencil: [7.03, -0.65, 3.142],
+  pencil2: [7.25, -0.65, 3.142],
+  pen: [7.48, -0.58, 3.142],
+  // Top row (y ≈ 3.5), left to right
+  plant: [-6.85, 3.45, 0], // golden pothos
+  rubiks: [-4.5, 3.45, 0],
+  stickyNotes: [-1.9, 3.6, 0],
+  miata: [0.6, 3.5, 0],
+  lamp: [3.3, 3.45, 0], // mushroom lamp
+  globe: [6.5, 3.55, 0],
+  // Bottom row (y ≈ -3.95); the middle stays clear for the dialogues
+  phone: [-7.4, -3.7, 0], // portrait
+  earbuds: [-5.75, -3.95, 0],
+  cat: [-2.95, -3.98, 0],
+  mug: [3.1, -3.95, 0], // matcha
+  jewelry: [5.8, -3.95, 0],
 };
+
+// Real sizes, at 1 scene unit = 6 cm: table 120 × 60 cm, desk mat 80 × 30 cm
+const CM = 1 / 6;
+const TABLE_W = 120 * CM, TABLE_D = 60 * CM;
+const MAT_W = 80 * CM, MAT_D = 30 * CM, MAT_Y = -0.45;
+const LAMP_2700K = 0xffa757;
 
 
 
 export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: WorkbenchCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+  const lampGlowRef = useRef<HTMLDivElement>(null);
 
   // Discovery counter (persists per browser; storage can be unavailable, so guard it)
   const [found, setFound] = useState<string[]>(() => {
@@ -211,7 +217,8 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
     // Top-down Orthographic Camera (90 degrees top view)
     const aspect = container.clientWidth / container.clientHeight;
     // Frustum half-height; grows on narrow/portrait frames so the whole desk still fits the width
-    const fitD = (a: number) => Math.max(5.6, 7.4 / a);
+    // Half-height of the view: just over the table's depth, wider on narrow frames so the props fit
+    const fitD = (a: number) => Math.max(TABLE_D / 2 - 0.05, 8.2 / a);
     let d = fitD(aspect);
     const camera = new THREE.OrthographicCamera(
       -d * aspect, d * aspect, d, -d, 0.1, 100
@@ -321,55 +328,75 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
           (screenMesh.material as THREE.MeshBasicMaterial).needsUpdate = true;
           screenMesh.position.z = -0.012; // sit just outside the lid shell so it isn't hidden inside it
         }
-        // 2. Warm cream felt pad
+        // 2. Cream felt desk mat, 80 × 30 cm, under the laptop
         const pad = handles.deskGroup.children.find(
           (c) => (c as THREE.Mesh).isMesh && ((c as THREE.Mesh).geometry as THREE.BoxGeometry).parameters?.width === 10.2
         ) as THREE.Mesh | undefined;
         if (pad) {
+          pad.geometry.dispose();
+          pad.geometry = new THREE.BoxGeometry(MAT_W, MAT_D, 0.04);
+          pad.position.y = MAT_Y;
           const cv = document.createElement("canvas");
-          cv.width = 2040; cv.height = 1400;
+          cv.width = 1600; cv.height = 600;
           const g = cv.getContext("2d")!;
           g.fillStyle = "#e9dfcb"; g.fillRect(0, 0, cv.width, cv.height);
-          for (let i = 0; i < 60000; i++) {
-            const v = Math.random();
-            g.fillStyle = v > 0.5 ? `rgba(255,255,250,${Math.random() * 0.25})` : `rgba(140,110,80,${Math.random() * 0.12})`;
-            g.fillRect(Math.random() * cv.width, Math.random() * cv.height, 2, 2);
+          // felt fibres: one small noise tile, repeated (much faster than painting dots one by one)
+          const tile = document.createElement("canvas"); tile.width = tile.height = 200;
+          const tg = tile.getContext("2d")!;
+          const img = tg.createImageData(200, 200);
+          for (let p = 0; p < img.data.length; p += 4) {
+            const r = Math.random();
+            if (r > 0.3) continue;
+            const light = r < 0.15;
+            img.data[p] = light ? 255 : 140; img.data[p + 1] = light ? 255 : 110; img.data[p + 2] = light ? 250 : 80;
+            img.data[p + 3] = Math.random() * (light ? 60 : 34);
           }
-          g.strokeStyle = "rgba(160,124,88,0.85)"; g.lineWidth = 5; g.setLineDash([22, 16]);
-          g.strokeRect(46, 46, cv.width - 92, cv.height - 92);
+          tg.putImageData(img, 0, 0);
+          g.fillStyle = g.createPattern(tile, "repeat")!; g.fillRect(0, 0, cv.width, cv.height);
+          g.strokeStyle = "rgba(160,124,88,0.85)"; g.lineWidth = 4; g.setLineDash([18, 13]);
+          g.strokeRect(30, 30, cv.width - 60, cv.height - 60);
           const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-          const m = pad.material as THREE.MeshStandardMaterial; m.map = t; m.roughness = 0.95; m.needsUpdate = true;
+          const m = pad.material as THREE.MeshStandardMaterial;
+          m.map?.dispose(); m.map = t; m.roughness = 0.95; m.needsUpdate = true;
         }
-        // 2b. Lighter honey-oak table that fills the whole view
+        // 2b. Walnut table top
         const desk = handles.deskGroup.children.find(
           (c) => (c as THREE.Mesh).isMesh && ((c as THREE.Mesh).geometry as THREE.BoxGeometry).parameters?.width === 16
         ) as THREE.Mesh | undefined;
         if (desk) {
           const cv = document.createElement("canvas");
-          cv.width = 2400; cv.height = 1500;
+          cv.width = 2400; cv.height = 1200;
           const g = cv.getContext("2d")!;
-          const plankH = 300;
+          const plankH = 300; // four 15 cm boards across the 60 cm depth
           for (let py = 0; py < cv.height; py += plankH) {
             const tone = 0.92 + Math.random() * 0.12;
             const grd = g.createLinearGradient(0, py, 0, py + plankH);
-            grd.addColorStop(0, `rgb(${152 * tone},${104 * tone},${62 * tone})`);
-            grd.addColorStop(1, `rgb(${138 * tone},${92 * tone},${52 * tone})`);
+            // walnut: deep chocolate brown with warmer, wavy figure
+            grd.addColorStop(0, `rgb(${84 * tone},${54 * tone},${36 * tone})`);
+            grd.addColorStop(1, `rgb(${70 * tone},${44 * tone},${28 * tone})`);
             g.fillStyle = grd; g.fillRect(0, py, cv.width, plankH);
             for (let k = 0; k < 70; k++) {
-              const y0 = py + Math.random() * plankH, amp = 2 + Math.random() * 8, f = 0.002 + Math.random() * 0.004, ph = Math.random() * 6;
-              g.strokeStyle = `rgba(${92 + Math.random() * 30},${58 + Math.random() * 18},${32},${0.1 + Math.random() * 0.16})`;
+              const y0 = py + Math.random() * plankH, amp = 3 + Math.random() * 12, f = 0.002 + Math.random() * 0.004, ph = Math.random() * 6;
+              g.strokeStyle = Math.random() < 0.3
+                ? `rgba(${150 + Math.random() * 30},${100 + Math.random() * 20},${62},${0.08 + Math.random() * 0.12})` // lighter streaks
+                : `rgba(${40 + Math.random() * 20},${24 + Math.random() * 12},${14},${0.12 + Math.random() * 0.2})`;
               g.lineWidth = 1 + Math.random() * 2.2; g.beginPath();
               for (let x = 0; x <= cv.width; x += 20) { const y = y0 + Math.sin(x * f + ph) * amp; if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
               g.stroke();
             }
-            g.fillStyle = "rgba(64,38,18,0.6)"; g.fillRect(0, py, cv.width, 3);
+            g.fillStyle = "rgba(30,18,10,0.7)"; g.fillRect(0, py, cv.width, 3);
             g.fillStyle = "rgba(255,230,200,0.16)"; g.fillRect(0, py + 3, cv.width, 2);
           }
           const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-          const m = desk.material as THREE.MeshStandardMaterial; m.map = t; m.roughness = 0.55; m.needsUpdate = true;
-          desk.scale.set(1.3, 1.3, 1);
+          // The wood runs on past the frame on every side, so no floor ever shows. One tile of the
+          // texture is one 120 × 60 cm table's worth of boards, so the grain keeps its real scale.
+          t.wrapS = t.wrapT = THREE.RepeatWrapping;
+          t.repeat.set(3, 3);
+          t.offset.set(-1, -1);
+          const m = desk.material as THREE.MeshStandardMaterial; m.map?.dispose(); m.map = t; m.roughness = 0.5; m.needsUpdate = true;
+          desk.scale.set((TABLE_W * 3) / 16, (TABLE_D * 3) / 10, 1);
         }
-        scene.background = new THREE.Color(0x6b4a2c);
+
         // 2c. Golden-hour sunbeam through a window (panes + leaf shadows), additive on the desk
         {
           const cv = document.createElement("canvas");
@@ -431,38 +458,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
           if ((c as THREE.Mesh).isMesh && mm?.color) mm.color.multiply(new THREE.Color(0xcfc6b8));
         });
         // 4. Softer window light
-        // 5. Papers, cables, paperclip
-        const paperTex = (draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, bg: string) => {
-          const c = document.createElement("canvas"); c.width = 840; c.height = 1188;
-          const g = c.getContext("2d")!; g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); draw(g, c.width, c.height);
-          const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return { t, c, g };
-        };
-        const addPaper = (tex: THREE.Texture, x: number, y: number, rz: number, z = 0.036, w = 1.5, h = 2.1) => {
-          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
-          mesh.position.set(x, y, z); mesh.rotation.z = rz; mesh.receiveShadow = true; mesh.castShadow = true;
-          handles.deskGroup.add(mesh);
-        };
-        // printed DeepLeaf paper
-        const pp = paperTex((g, w) => {
-          g.fillStyle = "#111"; g.font = "bold 30px serif"; g.textAlign = "center";
-          g.fillText("Tomato Foliar Disease Detection via", w / 2, 90);
-          g.fillText("YOLO26 Instance Segmentation", w / 2, 128);
-          g.font = "18px serif"; g.fillStyle = "#444"; g.fillText("Aldea · De Leon · Jerusalem · Lagarde · Comia", w / 2, 168);
-          g.fillStyle = "#9a9a9a";
-          for (let col = 0; col < 2; col++) for (let i = 0; i < 34; i++) {
-            const y = 220 + i * 16; if (col === 1 && i > 6 && i < 22) continue;
-            g.fillRect(60 + col * 380, y, 340 - (i % 7 === 6 ? 120 : Math.random() * 30), 6);
-          }
-          for (let i = 0; i < 22; i++) g.fillRect(60, 800 + i * 16, 720 - (i % 6 === 5 ? 300 : Math.random() * 40), 6);
-        }, "#fbfaf6");
-        const fig = new Image(); fig.src = "/deepleaf.webp";
-        fig.onload = () => { pp.g.drawImage(fig, 440, 330, 340, 212); pp.g.fillStyle = "#666"; pp.g.font = "italic 14px serif"; pp.g.fillText("Fig. 6. Segmented late blight lesion", 610, 565); pp.t.needsUpdate = true; };
-        addPaper(pp.t, 6.85, 1.17, -0.06, 0.012, 2.2, 3.1); // printed paper (journal-sized) lies just below the plant
-        const clip = new THREE.CatmullRomCurve3(
-          [[0, 0], [0.5, 0], [0.56, 0.1], [0.5, 0.2], [-0.04, 0.2], [-0.1, 0.1], [-0.04, 0.04], [0.42, 0.04], [0.45, 0.1], [0.42, 0.16], [0.05, 0.16]].map(([x, y]) => new THREE.Vector3(x, y, 0))
-        );
-        const clipMesh = new THREE.Mesh(new THREE.TubeGeometry(clip, 80, 0.013, 6, false), new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 0.9, roughness: 0.25 }));
-        clipMesh.position.set(5.85, 2.62, 0.03); clipMesh.rotation.z = -0.5; // clipped to the paper's corner clipMesh.castShadow = true; handles.deskGroup.add(clipMesh);
+        // (the printed DeepLeaf paper and its paperclip are off the desk)
         // 6. Personal props
         handles.phoneScreenMat.map = createLockScreenTexture();
         handles.phoneScreenMat.needsUpdate = true;
@@ -473,39 +469,30 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         iphone.scale.setScalar(0.8); // a little smaller on the desk
         handles.phoneGroup.add(iphone);
         if (handles.frameShadowMesh) handles.frameShadowMesh.visible = false;
-        handles.pictureFrameGroup.children.forEach((c) => {
-          const m = c as THREE.Mesh;
-          if (!m.isMesh) return;
-          const mat = m.material as THREE.MeshStandardMaterial;
-          const geo = m.geometry as THREE.PlaneGeometry & THREE.BoxGeometry;
-          if (geo.type === "PlaneGeometry" && mat.map) {
-            mat.map = createFramePhotoTexture(geo.parameters.width / geo.parameters.height);
-            mat.needsUpdate = true;
-          } else if (geo.type === "BoxGeometry" && geo.parameters.width === 0.44 && mat.map) {
-            const variant = m.position.x < 1.5 ? 0 : 1;
-            mat.map = createStripTexture(variant as 0 | 1);
-            mat.needsUpdate = true;
-          }
-        });
+        // No photos on the desk any more: the photo-booth strips (the last of the old frame) go too
+        handles.deskGroup.remove(handles.pictureFrameGroup);
         // pothos in a cream pot
         handles.plantGroup.children.forEach((c, i) => { if (i >= 3) c.visible = false; });
         handles.plantGroup.children.slice(0, 2).forEach((c) => ((c as THREE.Mesh).material as THREE.MeshStandardMaterial).color?.set(0xefe4d0));
+        handles.plantGroup.children[2].position.z = 0.46; // soil sits above the pot's top cap
         handles.plantGroup.add(buildPothos(0.45));
         // articulated lamp
+        // mushroom lamp: an opal dome on a slim stem; the dome is what lights up
         handles.lampGroup.children.forEach((c) => { if ((c as THREE.Mesh).isMesh) c.visible = false; });
-        handles.lampGroup.add(buildDeskLamp());
+        {
+          const donut = buildMushroomLamp();
+          handles.lampGroup.add(donut.group);
+          handles.bulbMat = donut.glowMat;
+          // 2700 K warm white (≈ #ffa757) for every part of the lamp's light
+          handles.lampLight?.color.set(LAMP_2700K);
+          handles.cozyCornerLight?.color.set(LAMP_2700K);
+        }
 
         // 7. Redesigned props (old meshes hidden, new ones live inside the same clickable groups)
         const swapIn = (target: THREE.Group, obj: THREE.Object3D) => {
           target.children.forEach((c) => { c.visible = false; });
           target.add(obj);
         };
-        const sc = buildScissors(envTex);
-        sc.group.scale.setScalar(0.86);
-        sc.group.position.y = -0.12;
-        swapIn(handles.scissorsGroup, sc.group);
-        handles.scissorBlade1 = sc.arm1;
-        handles.scissorBlade2 = sc.arm2;
 
         handles.rubiksCubeGroup.children.forEach((c) => { c.visible = false; });
         const cube = buildRubiks(envTex);
@@ -514,7 +501,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         handles.rubiksCubeGroup.userData.cube = cube;
 
         const cat = buildCat();
-        cat.group.scale.setScalar(1.25);
+        cat.group.scale.setScalar(1.0); // sized to curl up between the mat and the table's edge
         swapIn(handles.catGroup, cat.group);
         handles.catTailMesh = cat.tail;
 
@@ -532,8 +519,10 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         handles.mugGroup.children.forEach((c) => { if (c !== handles.steamParticles) c.visible = false; });
         handles.mugGroup.add(matcha.group);
         handles.mugLiquid = matcha.liquid;
+        handles.steamParticles.visible = false; // iced matcha: no steam
 
-        swapIn(handles.chessGroup, buildChess(envTex));
+        // chess and scissors are off the desk
+        handles.deskGroup.remove(handles.chessGroup, handles.scissorsGroup);
 
         // Vintage globe
         const globe = buildGlobe(envTex);
@@ -542,12 +531,12 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         handles.globeGroup.rotation.z = 0;
         handles.globeSphere = globe.sphere;
 
-        // Leather journal with a silver cybersigilism emboss
+        // Plain black leather journal
         {
           const coverMesh = handles.journalCover.children.find((c) => (c as THREE.Mesh).isMesh) as THREE.Mesh | undefined;
           if (coverMesh) {
             const m = coverMesh.material as THREE.MeshStandardMaterial;
-            m.map = createCybersigilJournalTexture();
+            m.map = createLeatherJournalTexture();
             m.roughness = 0.55;
             m.metalness = 0.15;
             m.needsUpdate = true;
@@ -558,28 +547,18 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
 
         // Pencils live in a frosted pencil case; the blue pencil can be taken out
         const pencilCase = buildPencilCase(envTex);
-        pencilCase.position.set(-2.2, -2.55, 0);
+        pencilCase.position.set(7.25, -0.45, 0);
+        pencilCase.rotation.z = Math.PI / 2; // standing upright beside the printout
         handles.deskGroup.add(pencilCase);
         for (const k of ["pencil", "pencil2", "pen"] as const) {
           const o = targets[k];
           if (o) o.position.z = 0.07;
         }
+        // The journal and the two notebooks under it move as one stack
+        if (targets.books) handles.journalGroup.attach(targets.books);
         handles.pencilGroup.userData.home = new THREE.Vector2(L.pencil[0], L.pencil[1]);
-        handles.pencilGroup.userData.outPos = new THREE.Vector2(-2.25, -3.3);
+        handles.pencilGroup.userData.outPos = new THREE.Vector2(5.6, -0.6); // taken out, lying on the mat beside the case
 
-        // The photo frame is swapped for a little stack of polaroids lying on the desk; clicking
-        // fans them out (the photo-booth strips and tape beside it stay)
-        {
-          handles.pictureFrameGroup.children.forEach((c) => {
-            const g = (c as THREE.Mesh).geometry as THREE.BufferGeometry & { parameters?: { width?: number } };
-            const w = g?.parameters?.width;
-            if (Math.abs(c.position.x) < 1.2 && w !== 0.44 && w !== 0.24) c.visible = false; // frame, photo, glass, corners
-          });
-          const polaroids = buildPolaroidStack();
-          polaroids.position.set(0, -0.35, 0);
-          handles.pictureFrameGroup.add(polaroids);
-          handles.pictureFrameGroup.userData.polaroids = polaroids;
-        }
         swapIn(handles.earbudsGroup, buildAirpods(envTex));
 
         // No blue glow spot on the keyboard
@@ -589,8 +568,8 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
     handlesRef.current = handles;
 
     // Night: warm pool under the lamp head, cool glow spilling from the laptop screen
-    const lampPool = buildGlowPool("rgba(255,170,90,1)", 8.5, 7.5);
-    lampPool.position.set(-3.95, 0.85, 0.95); // pool of light over the journal
+    const lampPool = buildGlowPool("rgba(255,167,87,1)", 8.5, 7.5); // 2700 K
+    lampPool.position.set(3.3, 2.0, 0.95); // warm glow around the mushroom lamp
     const screenPool = buildGlowPool("rgba(190,215,255,0.8)", 6.0, 4.2);
     screenPool.position.set(0.1, 0.9, 0.95);
     handles.deskGroup.add(lampPool, screenPool);
@@ -658,6 +637,8 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
     const MOONLIGHT = new THREE.Color(0xd2ddff); // cool, bright moonlight through the big windows
     const SUNLIGHT = new THREE.Color(0xffffff);
     const matBottom = new THREE.Vector3();
+    const lampGlowPos = new THREE.Vector3();
+    let lampGlowLevel = 0;
     let lastMatBottom = -1;
 
     // Raycaster Setup & Drag State Variables
@@ -805,8 +786,9 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
       // If actively dragging an object across the desk
       if (isDragging && draggedObject) {
         const worldMouse = getDeskWorldCoords(x, y);
-        draggedObject.position.x = worldMouse.x - dragOffset.x;
-        draggedObject.position.y = worldMouse.y - dragOffset.y;
+        // keep things on the table
+        draggedObject.position.x = THREE.MathUtils.clamp(worldMouse.x - dragOffset.x, -TABLE_W / 2 + 0.6, TABLE_W / 2 - 0.6);
+        draggedObject.position.y = THREE.MathUtils.clamp(worldMouse.y - dragOffset.y, -TABLE_D / 2 + 0.6, TABLE_D / 2 - 0.6);
         return;
       }
 
@@ -944,9 +926,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         setIsLampOn(nextState);
         playToggleSound(nextState);
       } else if (objName === "pictureFrame" || objName === "frame" || objName === "photoFrame") {
-        const stack = handles.pictureFrameGroup.userData.polaroids as THREE.Group | undefined;
-        const toggle = stack?.userData.toggle as (() => boolean) | undefined;
-        if (toggle && toggle()) setTimeout(() => setIsPictureFrameOpen(true), 380);
+        setIsPictureFrameOpen(true);
       } else if (objName === "chess" || objName === "chessPieces" || objName === "pawn" || objName === "knight" || objName === "queen") {
         setIsChessOpen(true);
       } else if (objName === "globe" || objName === "globeSphere") {
@@ -1001,6 +981,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
     // 8. Render Animation Loop
     let animationFrameId: number | null = null;
     let isIntersecting = false;
+    let disposed = false;
     const clock = new THREE.Clock();
 
     const animate = () => {
@@ -1206,20 +1187,19 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         const lampY = handles.lampGroup.position.y;
         const lampZ = handles.lampGroup.position.z;
 
-        // the shade sits at (1.6, -1.2) in the lamp's own frame
-        const lr = handles.lampGroup.rotation.z;
-        const bulbX = lampX + 1.6 * Math.cos(lr) + 1.2 * Math.sin(lr);
-        const bulbY = lampY + 1.6 * Math.sin(lr) - 1.2 * Math.cos(lr);
-        const bulbZ = lampZ + 1.25;
+        // light comes from under the mushroom's dome
+        const bulbX = lampX;
+        const bulbY = lampY;
+        const bulbZ = lampZ + 1.0;
 
         handles.cozyCornerLight.position.set(bulbX, bulbY, bulbZ);
         handles.lampLight.position.set(bulbX, bulbY, bulbZ + 2.0);
-        handles.lampTarget.position.set(handles.journalGroup.position.x, handles.journalGroup.position.y, 0);
+        handles.lampTarget.position.set(handles.lampGroup.position.x, handles.lampGroup.position.y - 2.2, 0); // pools on the mat in front
         handles.lampTarget.updateMatrixWorld();
 
         const targetSpotIntensity = isLampOnRef.current ? 5.5 : 0;
         const targetPointIntensity = isLampOnRef.current ? 2.2 : 0;
-        const targetBulbEmissive = isLampOnRef.current ? 1.5 : 0;
+        const targetBulbEmissive = isLampOnRef.current ? 2.2 : 0;
 
         handles.lampLight.intensity += (targetSpotIntensity - handles.lampLight.intensity) * 0.15;
         handles.cozyCornerLight.intensity += (targetPointIntensity - handles.cozyCornerLight.intensity) * 0.15;
@@ -1398,8 +1378,22 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
       }
 
 
+      // Mushroom lamp glow: the night tint is a CSS layer over the canvas, so the lamp's light is
+      // drawn on top of it here, following the lamp wherever it's dragged
+      {
+        const glow = lampGlowRef.current;
+        if (glow) {
+          lampGlowPos.set(handles.lampGroup.position.x, handles.lampGroup.position.y, 1.3).project(camera);
+          const gx = ((lampGlowPos.x + 1) / 2) * container.clientWidth;
+          const gy = ((1 - lampGlowPos.y) / 2) * container.clientHeight;
+          lampGlowLevel += ((night && isLampOnRef.current ? 1 : 0) - lampGlowLevel) * 0.06;
+          glow.style.transform = `translate(${gx.toFixed(1)}px, ${gy.toFixed(1)}px) translate(-50%, -50%)`;
+          glow.style.opacity = lampGlowLevel.toFixed(3);
+        }
+      }
+
       // Where the mat's bottom edge lands on screen → CSS var for the dialogues
-      matBottom.set(0, -3.5, 0).project(camera);
+      matBottom.set(0, MAT_Y - MAT_D / 2, 0).project(camera);
       const px = Math.round((1 - (matBottom.y + 1) / 2) * container.clientHeight);
       if (px !== lastMatBottom) {
         lastMatBottom = px;
@@ -1414,8 +1408,10 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
     // screen, instead of on the frame it scrolls into view.
     const warmTimer = window.setTimeout(() => {
       if (isIntersecting) return;
-      renderer.compile(scene, camera);
-      renderer.render(scene, camera);
+      // compileAsync lets the browser build the shaders in the background where it can
+      renderer.compileAsync(scene, camera).then(() => {
+        if (!disposed && !isIntersecting) renderer.render(scene, camera);
+      }).catch(() => {});
     }, 60);
 
     const observer = new IntersectionObserver(
@@ -1443,6 +1439,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
     }
 
     return () => {
+      disposed = true;
       window.clearTimeout(warmTimer);
       observer.disconnect();
       if (animationFrameId) {
@@ -1507,6 +1504,17 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         style={{ opacity: theme === "dark" ? 1 : 0 }}
       />
 
+
+      {/* Warm light from the mushroom lamp, above the night tint (moved every frame by the render loop) */}
+      <div
+        ref={lampGlowRef}
+        className="pointer-events-none absolute left-0 top-0 z-[3] h-[46%] aspect-square rounded-full mix-blend-screen"
+        style={{
+          opacity: 0,
+          background:
+            "radial-gradient(circle, rgba(255,214,170,0.95) 0%, rgba(255,167,87,0.55) 18%, rgba(255,167,87,0.22) 42%, rgba(255,167,87,0) 70%)" /* 2700 K */,
+        }}
+      />
 
       {/* Hover label that follows the cursor */}
       <div

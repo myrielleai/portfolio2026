@@ -18,13 +18,34 @@ const canvas = (w: number, h: number) => {
   return { c, g: c.getContext("2d")! };
 };
 
-const grain = (g: CanvasRenderingContext2D, w: number, h: number, amount = 0.06) => {
-  const n = Math.floor((w * h) / 30);
-  for (let i = 0; i < n; i++) {
+// Film grain. Painting thousands of single dots one by one was the slowest part of building the
+// desk, so a small noise tile is made once and laid over the image as a repeating pattern.
+const grainTiles = new Map<number, HTMLCanvasElement>();
+const grainTile = (amount: number) => {
+  let c = grainTiles.get(amount);
+  if (c) return c;
+  c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d")!;
+  const img = g.createImageData(256, 256);
+  const d = img.data;
+  for (let p = 0; p < d.length; p += 4) {
+    if (Math.random() > 0.07) continue; // sparse specks, like the old dots
     const v = Math.random() > 0.5 ? 255 : 0;
-    g.fillStyle = `rgba(${v},${v},${v},${Math.random() * amount})`;
-    g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
+    d[p] = d[p + 1] = d[p + 2] = v;
+    d[p + 3] = Math.random() * amount * 255;
   }
+  g.putImageData(img, 0, 0);
+  grainTiles.set(amount, c);
+  return c;
+};
+const grain = (g: CanvasRenderingContext2D, w: number, h: number, amount = 0.06) => {
+  const pat = g.createPattern(grainTile(amount), "repeat");
+  if (!pat) return;
+  g.save();
+  g.fillStyle = pat;
+  g.fillRect(0, 0, w, h);
+  g.restore();
 };
 
 const roundRect = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
@@ -311,48 +332,98 @@ export function createLockScreenTexture() {
 }
 
 /** Trailing pothos: leaves on top of the pot plus vines spilling onto the desk. */
+/** Golden pothos: heart-shaped leaves marbled with gold, a full crown and vines trailing over the desk. */
 export function buildPothos(potTopZ = 0.45) {
   const group = new THREE.Group();
-  const heart = new THREE.Shape();
-  heart.moveTo(0, 0);
-  heart.bezierCurveTo(-0.55, 0.15, -0.6, 0.75, -0.18, 0.9);
-  heart.bezierCurveTo(-0.05, 0.95, 0, 0.88, 0, 0.8);
-  heart.bezierCurveTo(0, 0.88, 0.05, 0.95, 0.18, 0.9);
-  heart.bezierCurveTo(0.6, 0.75, 0.55, 0.15, 0, 0);
-  const leafGeom = new THREE.ShapeGeometry(heart, 10);
-  const greens = [0x3f7a3a, 0x4f8f42, 0x5f9f4a, 0x467f3a, 0x6aa752];
-  const leafMats = greens.map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, side: THREE.DoubleSide }));
-  const vineMat = new THREE.MeshStandardMaterial({ color: 0x5a7d3a, roughness: 0.7 });
+  // Pothos leaf: rounded lobes and a little notch where the stalk joins, tapering to a pointed tip
+  const leaf = new THREE.Shape();
+  leaf.moveTo(0, 0.1);
+  leaf.bezierCurveTo(-0.12, -0.04, -0.46, -0.02, -0.46, 0.3);
+  leaf.bezierCurveTo(-0.46, 0.6, -0.2, 0.82, 0, 1.0);
+  leaf.bezierCurveTo(0.2, 0.82, 0.46, 0.6, 0.46, 0.3);
+  leaf.bezierCurveTo(0.46, -0.02, 0.12, -0.04, 0, 0.1);
+  const leafGeom = new THREE.ShapeGeometry(leaf, 10);
+  // ShapeGeometry's UVs are the raw shape coordinates; stretch them over the 0..1 texture
+  const uv = leafGeom.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 0.47) / 0.94, (uv.getY(i) + 0.05) / 1.06);
 
+  // A few leaf textures: deep green with golden-yellow streaks fanning out from the midrib
+  const leafTex = (seed: number) => {
+    const { c, g } = canvas(128, 128);
+    let r = seed * 9301 + 49297;
+    const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+    const base = g.createLinearGradient(0, 128, 0, 0);
+    base.addColorStop(0, "#22521d");
+    base.addColorStop(1, "#3a7a2a");
+    g.fillStyle = base;
+    g.fillRect(0, 0, 128, 128);
+    const gold = 0.3 + rnd() * 0.6; // how variegated this leaf is
+    g.lineCap = "round";
+    // irregular golden streaks, roughly following the side veins
+    for (let k = 0; k < 14; k++) {
+      const side = rnd() > 0.5 ? 1 : -1;
+      const x0 = 64 + side * rnd() * 14, y0 = 8 + rnd() * 104;
+      const len = 10 + rnd() * 44, bend = (rnd() - 0.3) * 0.9;
+      g.strokeStyle = `rgba(${222 + rnd() * 26},${190 + rnd() * 36},${60 + rnd() * 50},${gold * (0.3 + rnd() * 0.6)})`;
+      g.lineWidth = 0.8 + rnd() * rnd() * 9 * gold;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.quadraticCurveTo(x0 + side * len * 0.55, y0 + len * bend, x0 + side * len, y0 + len * (0.25 + bend));
+      g.stroke();
+    }
+    // marbled golden patches and fine speckles
+    for (let k = 0; k < 4; k++) {
+      const x = 28 + rnd() * 72, y = 14 + rnd() * 96, rad = 5 + rnd() * 20 * gold;
+      const sp = g.createRadialGradient(x, y, 1, x, y, rad);
+      sp.addColorStop(0, `rgba(236,212,92,${0.6 * gold})`);
+      sp.addColorStop(1, "rgba(236,212,92,0)");
+      g.fillStyle = sp;
+      g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+    }
+    g.fillStyle = `rgba(240,220,110,${0.5 * gold})`;
+    for (let k = 0; k < 40; k++) g.fillRect(rnd() * 128, rnd() * 128, 1 + rnd() * 2, 1 + rnd() * 2);
+    // pale midrib
+    g.strokeStyle = "rgba(214,224,150,0.85)";
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(64, 8); g.lineTo(64, 126); g.stroke();
+    const t = tex(c);
+    t.anisotropy = 4;
+    return t;
+  };
+  const leafMats = [1, 2, 3, 4, 5].map(
+    (sd) => new THREE.MeshStandardMaterial({ map: leafTex(sd), roughness: 0.42, side: THREE.DoubleSide })
+  );
+  const vineMat = new THREE.MeshStandardMaterial({ color: 0x6e8a3a, roughness: 0.7 });
+
+  let seed = 7;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const addLeaf = (x: number, y: number, z: number, rot: number, s: number) => {
-    const m = new THREE.Mesh(leafGeom, leafMats[Math.floor(Math.random() * leafMats.length)]);
+    const m = new THREE.Mesh(leafGeom, leafMats[Math.floor(rand() * leafMats.length)]);
     m.position.set(x, y, z);
     m.rotation.z = rot;
-    m.rotation.x = (Math.random() - 0.5) * 0.5;
+    m.rotation.x = (rand() - 0.5) * 0.5;
     m.scale.setScalar(s);
     m.castShadow = true;
     group.add(m);
-    // lighter centre vein
-    const vein = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.02, 0.75),
-      new THREE.MeshStandardMaterial({ color: 0xb8d68a, roughness: 0.6, side: THREE.DoubleSide })
-    );
-    vein.position.set(0, 0.42, 0.002);
-    m.add(vein);
   };
 
-  // bushy crown on the pot
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2 + Math.random() * 0.3;
-    const r = 0.05 + Math.random() * 0.45;
-    addLeaf(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6, potTopZ + 0.15 + Math.random() * 0.25, a - Math.PI / 2, 0.42 + Math.random() * 0.18);
+  // full crown spilling over the rim of the pot
+  for (let i = 0; i < 18; i++) {
+    const a = (i / 18) * Math.PI * 2 + rand() * 0.3;
+    const r = 0.1 + rand() * 0.5;
+    addLeaf(Math.cos(a) * r * 0.6, Math.sin(a) * r * 0.6, potTopZ + 0.12 + rand() * 0.28, a - Math.PI / 2, 0.5 + rand() * 0.2);
+  }
+  // a few young leaves standing up in the middle, so the crown has no gap
+  for (let i = 0; i < 5; i++) {
+    const a = rand() * Math.PI * 2;
+    addLeaf(Math.cos(a) * 0.12, Math.sin(a) * 0.12, potTopZ + 0.45 + rand() * 0.1, a - Math.PI / 2, 0.36 + rand() * 0.1);
   }
 
-  // trailing vines: start at the rim, drape down onto the desk
+  // a few neat trailing vines that drape just past the pot
   const vines: [number, number][][] = [
-    [[0.5, -0.4], [1.1, -0.7], [1.9, -0.6], [2.4, -1.0]],
-    [[0.4, 0.45], [1.0, 0.9], [1.7, 0.9], [2.2, 1.3]],
-    [[-0.4, 0.45], [-0.9, 0.95], [-1.6, 1.1]],
+    [[0.55, -0.4], [1.0, -0.95], [1.15, -1.6]],
+    [[-0.5, -0.45], [-0.85, -1.05], [-0.85, -1.65]],
+    [[0.6, 0.15], [1.2, 0.25], [1.6, 0.05]],
   ];
   vines.forEach((pts) => {
     const v3 = pts.map(([x, y], i) => {
@@ -361,70 +432,73 @@ export function buildPothos(potTopZ = 0.45) {
       return new THREE.Vector3(x, y, z);
     });
     const curve = new THREE.CatmullRomCurve3(v3);
-    const vine = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.018, 6, false), vineMat);
+    const vine = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.018, 6, false), vineMat);
     vine.castShadow = true;
     group.add(vine);
-    const n = Math.round(curve.getLength() / 0.32);
+    const n = Math.round(curve.getLength() / 0.3);
     for (let k = 1; k <= n; k++) {
       const t = k / (n + 0.5);
       const p = curve.getPointAt(t);
       const tan = curve.getTangentAt(t);
       const side = k % 2 === 0 ? 1 : -1;
       const ang = Math.atan2(tan.y, tan.x) + side * 1.1 - Math.PI / 2;
-      addLeaf(p.x + Math.cos(ang + Math.PI / 2) * 0.05, p.y + Math.sin(ang + Math.PI / 2) * 0.05, p.z + 0.02, ang, 0.26 + (1 - t) * 0.14);
+      addLeaf(p.x + Math.cos(ang + Math.PI / 2) * 0.05, p.y + Math.sin(ang + Math.PI / 2) * 0.05, p.z + 0.02, ang, 0.3 + (1 - t) * 0.16);
     }
   });
   return group;
 }
 
-/** Articulated desk lamp seen from above: base, two arms, shade with warm rim. */
-export function buildDeskLamp() {
+/**
+ * Mushroom lamp: a glossy opal dome on a slim stem and a round foot, like the classic glass
+ * mushroom table lamps. Seen from above it's mostly the dome. `glowMat` is the dome's material:
+ * its emissive intensity is driven by the lamp switch, so the dome lights up warm when it's on.
+ */
+export function buildMushroomLamp() {
   const group = new THREE.Group();
-  const black = new THREE.MeshStandardMaterial({ color: 0x23201d, roughness: 0.55, metalness: 0.3 });
-  const brass = new THREE.MeshStandardMaterial({ color: 0xc9a14a, roughness: 0.3, metalness: 0.85 });
-  const cream = new THREE.MeshStandardMaterial({ color: 0xf4ead8, roughness: 0.6, side: THREE.DoubleSide });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: 0xf3ece0,
+    roughness: 0.18,
+    metalness: 0.0,
+    emissive: new THREE.Color(0xffa757), // 2700 K warm white when switched on
+    emissiveIntensity: 0,
+  });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0xefe6d6, roughness: 0.2 });
 
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.1, 32).rotateX(Math.PI / 2), black);
-  base.position.z = 0.05;
-  base.castShadow = true;
-  group.add(base);
-  const baseRim = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.025, 8, 40), brass);
-  baseRim.position.z = 0.1;
-  group.add(baseRim);
+  // round foot, slightly domed
+  const foot = new THREE.Mesh(
+    new THREE.LatheGeometry(
+      [new THREE.Vector2(0, 0), new THREE.Vector2(0.62, 0), new THREE.Vector2(0.64, 0.05), new THREE.Vector2(0.5, 0.14), new THREE.Vector2(0.2, 0.2), new THREE.Vector2(0, 0.21)],
+      48
+    ).rotateX(Math.PI / 2),
+    glassMat
+  );
+  foot.castShadow = true;
+  foot.receiveShadow = true;
+  group.add(foot);
 
-  const joint = (p: THREE.Vector3) => {
-    const j = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), brass);
-    j.position.copy(p);
-    j.castShadow = true;
-    group.add(j);
-  };
-  const arm = (a: THREE.Vector3, b: THREE.Vector3) => {
-    const len = a.distanceTo(b);
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, len, 12), black);
-    m.position.copy(a).add(b).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-    m.castShadow = true;
-    group.add(m);
-  };
-  const p0 = new THREE.Vector3(0, 0, 0.12);
-  const p1 = new THREE.Vector3(0.55, -0.55, 1.5);
-  const p2 = new THREE.Vector3(1.35, -1.0, 1.35);
-  joint(p0); joint(p1); joint(p2);
-  arm(p0, p1);
-  arm(p1, p2);
+  // slim stem, a little wider at the bottom
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.24, 0.8, 32).rotateX(Math.PI / 2), glassMat);
+  stem.position.z = 0.58;
+  stem.castShadow = true;
+  group.add(stem);
 
-  // shade: open cone pointing down toward the desk
-  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.58, 0.8, 32, 1, true), black);
-  shade.position.set(1.6, -1.2, 1.1);
-  shade.rotation.x = Math.PI * 0.62;
-  shade.rotation.z = -0.65;
-  shade.castShadow = true;
-  group.add(shade);
-  const inner = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.78, 32, 1, true), cream);
-  inner.position.copy(shade.position);
-  inner.rotation.copy(shade.rotation);
-  group.add(inner);
-  return group;
+  // the dome: a soft mushroom cap with a rounded rim curling under
+  const cap = new THREE.Mesh(
+    new THREE.LatheGeometry(
+      [
+        new THREE.Vector2(0.16, -0.02), new THREE.Vector2(0.75, 0.0), new THREE.Vector2(0.92, 0.06),
+        new THREE.Vector2(0.98, 0.16), new THREE.Vector2(0.94, 0.3), new THREE.Vector2(0.8, 0.46),
+        new THREE.Vector2(0.58, 0.58), new THREE.Vector2(0.3, 0.64), new THREE.Vector2(0, 0.66),
+      ],
+      64
+    ).rotateX(Math.PI / 2),
+    glowMat
+  );
+  cap.position.z = 0.96;
+  cap.castShadow = true;
+  group.add(cap);
+
+  return { group, glowMat };
 }
 
 /** Mapúa student ID on a red lanyard. */
@@ -610,89 +684,5 @@ export function buildIphone18ProMax(appleLogo: { body: THREE.Shape; leaf: THREE.
     b.position.set(x, y, 0);
     group.add(b);
   });
-  return group;
-}
-
-/**
- * A small stack of instant photos lying on the desk. `toggle()` fans them out (and back into a
- * neat pile), and returns true when they are spread.
- */
-export function buildPolaroidStack() {
-  const group = new THREE.Group();
-  // Photos: the golden-hour shot, plus moments cropped from the two photo-booth strips
-  const sources: HTMLCanvasElement[] = [];
-  const sunset = canvas(600, 600);
-  paintSunset(sunset.g, 600, 600, 0.6);
-  sunset.g.fillStyle = "rgba(255,170,90,0.08)";
-  sunset.g.fillRect(0, 0, 600, 600);
-  grain(sunset.g, 600, 600, 0.08);
-  sources.push(sunset.c);
-  const stripA = createStripTexture(0).image as HTMLCanvasElement;
-  const stripB = createStripTexture(1).image as HTMLCanvasElement;
-  const pad = 26, fh = (1600 - pad * 5 - 70) / 4, fw = 440 - pad * 2;
-  for (const [strip, k] of [[stripA, 0], [stripA, 2], [stripB, 1]] as const) {
-    const { c, g } = canvas(600, 600);
-    const side = Math.min(fw, fh);
-    g.drawImage(strip, pad + (fw - side) / 2, pad + k * (fh + pad) + (fh - side) / 2, side, side, 0, 0, 600, 600);
-    sources.push(c);
-  }
-  const captions = ["golden hour", "the boss", "us :)", "photobooth"];
-
-  const cardGeo = new THREE.BoxGeometry(1.0, 1.2, 0.012);
-  const photoGeo = new THREE.PlaneGeometry(0.86, 0.86);
-  const cards: THREE.Group[] = [];
-  sources.forEach((src, i) => {
-    const card = new THREE.Group();
-    // white instant-film card with a handwritten note in the wide bottom margin
-    const face = canvas(500, 600);
-    face.g.fillStyle = "#fbf8f1";
-    face.g.fillRect(0, 0, 500, 600);
-    grain(face.g, 500, 600, 0.03);
-    face.g.fillStyle = "#3a3a46";
-    face.g.font = "italic 34px 'Segoe Print', 'Bradley Hand', cursive";
-    face.g.textAlign = "center";
-    face.g.fillText(captions[i], 250, 560);
-    const faceMat = new THREE.MeshStandardMaterial({ map: tex(face.c), roughness: 0.85 });
-    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xf1ece2, roughness: 0.9 });
-    const body = new THREE.Mesh(cardGeo, [edgeMat, edgeMat, edgeMat, edgeMat, faceMat, edgeMat]);
-    body.castShadow = true;
-    body.receiveShadow = true;
-    card.add(body);
-    const photo = new THREE.Mesh(photoGeo, new THREE.MeshStandardMaterial({ map: tex(src), roughness: 0.35 }));
-    photo.position.set(0, 0.1, 0.0065);
-    card.add(photo);
-    card.position.z = 0.012 + i * 0.014;
-    group.add(card);
-    cards.push(card);
-  });
-
-  // piled: loosely squared up; spread: fanned in an arc like a hand of cards
-  const pile = cards.map((_, i) => ({ x: (i - 1.5) * 0.05, y: (i % 2) * 0.04, r: [-0.12, 0.08, -0.04, 0.14][i] }));
-  const fan = cards.map((_, i) => {
-    const t = i - (cards.length - 1) / 2;
-    return { x: t * 0.72 - 0.45, y: -Math.abs(t) * 0.12 + 0.05, r: -t * 0.16 }; // fans out to the left, clear of the photo strips
-  });
-  const place = (k: number) => cards.forEach((c, i) => {
-    c.position.x = pile[i].x + (fan[i].x - pile[i].x) * k;
-    c.position.y = pile[i].y + (fan[i].y - pile[i].y) * k;
-    c.rotation.z = pile[i].r + (fan[i].r - pile[i].r) * k;
-  });
-  place(0);
-
-  let spread = false, amount = 0, run = 0;
-  group.userData.toggle = () => {
-    spread = !spread;
-    const from = amount, to = spread ? 1 : 0, start = performance.now(), id = ++run;
-    const step = (now: number) => {
-      if (id !== run) return;
-      const t = Math.min(1, (now - start) / 520);
-      const e = 1 - Math.pow(1 - t, 3);
-      amount = from + (to - from) * e;
-      place(amount);
-      if (t < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-    return spread;
-  };
   return group;
 }

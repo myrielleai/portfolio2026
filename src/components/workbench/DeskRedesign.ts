@@ -149,7 +149,7 @@ export function buildRubiks(env: Env) {
   const cubieGeo = new RoundedBoxGeometry(0.272, 0.272, 0.272, 3, 0.035);
   const tileGeo = new RoundedBoxGeometry(0.236, 0.236, 0.02, 2, 0.008);
   const topLayer = new THREE.Group();
-  topLayer.rotation.z = 0.36; // caught mid-turn
+  topLayer.rotation.z = 0; // squared up (the desk is kept tidy)
   group.add(topLayer);
 
   for (let xi = -1; xi <= 1; xi++)
@@ -202,7 +202,7 @@ export function buildRubiks(env: Env) {
   group.userData.toggle = () => {
     solved = !solved;
     const from = topLayer.rotation.z;
-    const to = solved ? 0.36 : from + Math.PI / 2;
+    const to = solved ? 0 : from + Math.PI / 2;
     const start = performance.now();
     const id = ++twist;
     const step = (now: number) => {
@@ -733,93 +733,111 @@ export function buildJewelryDish(env: Env) {
 /* ---------------------------------------------------------------- */
 /* Matcha: speckled handmade cup with latte art on a wooden saucer   */
 /* ---------------------------------------------------------------- */
+/** Iced matcha latte in a clear glass, on a round cork coaster. */
 export function buildMatcha(env: Env) {
   const group = new THREE.Group();
 
-  // Wooden saucer with turned rings
-  const woodTex = canvasTex(512, 512, (g) => {
-    g.fillStyle = "#8a5a34"; g.fillRect(0, 0, 512, 512);
-    for (let r = 4; r < 256; r += 3 + Math.random() * 5) {
-      g.strokeStyle = `rgba(${60 + Math.random() * 40},${36 + Math.random() * 20},18,${0.12 + Math.random() * 0.2})`;
-      g.lineWidth = 1 + Math.random() * 2;
-      g.beginPath(); g.arc(256, 256, r, 0, Math.PI * 2); g.stroke();
+  // Cork coaster: warm speckled cork with a slightly darker pressed edge
+  const corkTex = canvasTex(256, 256, (g) => {
+    g.fillStyle = "#c49a6c"; g.fillRect(0, 0, 256, 256);
+    const img = g.getImageData(0, 0, 256, 256);
+    for (let p = 0; p < img.data.length; p += 4) {
+      const n = Math.random();
+      const k = n < 0.18 ? 0.62 : n < 0.4 ? 0.82 : n > 0.93 ? 1.14 : 1;
+      img.data[p] *= k; img.data[p + 1] *= k; img.data[p + 2] *= k;
     }
+    g.putImageData(img, 0, 0);
+    const rim = g.createRadialGradient(128, 128, 100, 128, 128, 128);
+    rim.addColorStop(0, "rgba(90,55,25,0)"); rim.addColorStop(1, "rgba(90,55,25,0.45)");
+    g.fillStyle = rim; g.fillRect(0, 0, 256, 256);
   });
-  const saucer = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.98, 0.92, 0.07, 64),
-    withEnv(new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55 }), env, 0.4)
+  const coaster = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.78, 0.78, 0.05, 64).rotateX(Math.PI / 2),
+    new THREE.MeshStandardMaterial({ map: corkTex, roughness: 0.9 })
   );
-  saucer.rotation.x = Math.PI / 2;
-  saucer.position.z = 0.015;
-  group.add(saucer);
+  coaster.position.z = 0.025;
+  group.add(coaster);
 
-  // Bamboo spoon resting on the saucer
-  const spoonMat = new THREE.MeshStandardMaterial({ color: 0xd8b27a, roughness: 0.6 });
-  const spoon = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.06, 0.025, 2, 0.012), spoonMat);
-  spoon.position.set(0.32, -0.72, 0.07);
-  spoon.rotation.z = 0.32;
-  const scoop = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), spoonMat);
-  scoop.scale.set(1.3, 1, 0.5);
-  scoop.rotation.x = Math.PI;
-  scoop.position.set(0.62, -0.62, 0.09);
-  group.add(spoon, scoop);
+  const base = 0.05; // glass stands on the coaster
+  const H = 0.95;     // glass height
 
-  // Cup: lathe profile (outside up, over the rim, down the inside)
-  const prof = [
-    [0.0, 0.0], [0.38, 0.0], [0.42, 0.03], [0.4, 0.07], [0.52, 0.14], [0.6, 0.3], [0.63, 0.5], [0.64, 0.66],
-    [0.63, 0.7], [0.6, 0.71], [0.58, 0.68], [0.57, 0.5], [0.53, 0.3], [0.45, 0.16], [0.0, 0.14],
-  ].map(([r, h]) => new THREE.Vector2(r, h));
-  const cupGeo = new THREE.LatheGeometry(prof, 72);
-  cupGeo.rotateX(Math.PI / 2);
-  // Glaze: raw clay foot, speckled oat glaze, a brown rim where the glaze breaks
-  const glaze = canvasTex(256, 1024, (g) => {
-    const rows = prof.length - 1;
-    const yAt = (i: number) => (1 - i / rows) * 1024; // lathe v runs bottom→top of the profile
-    g.fillStyle = "#efe6d6"; g.fillRect(0, 0, 256, 1024);
-    g.fillStyle = "#b98a5e"; g.fillRect(0, yAt(3.6), 256, 1024 - yAt(3.6)); // foot
-    g.fillStyle = "#8c5a35"; g.fillRect(0, yAt(10.4), 256, yAt(7.4) - yAt(10.4)); // rim break
-    const drip = g.createLinearGradient(0, yAt(7.4), 0, yAt(6.2));
-    drip.addColorStop(0, "rgba(140,90,53,1)"); drip.addColorStop(1, "rgba(140,90,53,0)");
-    g.fillStyle = drip; g.fillRect(0, yAt(7.4), 256, yAt(6.2) - yAt(7.4));
-    for (let i = 0; i < 2600; i++) {
-      g.fillStyle = `rgba(${70 + Math.random() * 40},${50 + Math.random() * 20},30,${0.25 + Math.random() * 0.5})`;
-      const r = Math.random() * 1.6 + 0.4;
-      g.beginPath(); g.arc(Math.random() * 256, Math.random() * yAt(3.6), r, 0, Math.PI * 2); g.fill();
-    }
+  // Drink inside the glass: milk at the bottom blending up into matcha
+  const bodyTex = canvasTex(8, 256, (g) => {
+    const grd = g.createLinearGradient(0, 256, 0, 0);
+    grd.addColorStop(0, "#efe9d8"); grd.addColorStop(0.45, "#dfe2bf"); grd.addColorStop(0.65, "#8fae55"); grd.addColorStop(1, "#5d8a2e");
+    g.fillStyle = grd; g.fillRect(0, 0, 8, 256);
   });
-  const cupMat = withEnv(new THREE.MeshStandardMaterial({ map: glaze, roughness: 0.32, side: THREE.DoubleSide }), env, 0.6);
-  const cup = new THREE.Mesh(cupGeo, cupMat);
-  cup.position.z = 0.05;
-  group.add(cup);
+  const fill = 0.72;
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.455, 0.41, H * fill, 48, 1, true).rotateX(Math.PI / 2),
+    new THREE.MeshStandardMaterial({ map: bodyTex, roughness: 0.4 })
+  );
+  body.position.z = base + 0.04 + (H * fill) / 2;
+  group.add(body);
 
-  // Handle: a small loop on the side
-  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 12, 24, Math.PI * 1.15), cupMat);
-  handle.rotation.set(Math.PI / 2, 0, 0);
-  handle.rotation.y = -Math.PI / 2 - 0.25;
-  handle.position.set(0.66, 0, 0.42);
-  group.add(handle);
+  // Clear glass: thin tapered wall, open at the top, with a bright rim
+  const glassMat = withEnv(
+    new THREE.MeshStandardMaterial({ color: 0xf2f7f6, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }),
+    env, 1.2
+  );
+  const glassProf = [[0, 0], [0.43, 0], [0.445, 0.02], [0.5, H], [0.47, H], [0.415, 0.05], [0, 0.05]].map(([r, h]) => new THREE.Vector2(r, h));
+  const glass = new THREE.Mesh(new THREE.LatheGeometry(glassProf, 64).rotateX(Math.PI / 2), glassMat);
+  glass.position.z = base;
+  glass.renderOrder = 2;
+  group.add(glass);
+  const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.486, 0.014, 8, 72),
+    withEnv(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.75 }), env, 1.5)
+  );
+  rim.position.z = base + H;
+  group.add(rim);
 
-  // Latte with a rosetta
-  const latte = canvasTex(512, 512, (g) => {
-    const grd = g.createRadialGradient(256, 256, 30, 256, 256, 256);
-    grd.addColorStop(0, "#5f7f2c"); grd.addColorStop(0.75, "#466a1f"); grd.addColorStop(1, "#2f4c16");
+  // Surface: matcha with a swirl of milk folding through it, and ice cubes floating
+  const surfTex = canvasTex(512, 512, (g) => {
+    const grd = g.createRadialGradient(256, 256, 20, 256, 256, 256);
+    grd.addColorStop(0, "#6f9a36"); grd.addColorStop(0.8, "#557f27"); grd.addColorStop(1, "#3f6619");
     g.fillStyle = grd; g.fillRect(0, 0, 512, 512);
-    // plain matcha: soft froth speckle, no latte art
-    for (let i = 0; i < 900; i++) {
-      const r = Math.sqrt(Math.random()) * 240, t = Math.random() * Math.PI * 2;
-      g.fillStyle = `rgba(${150 + Math.random() * 40},${170 + Math.random() * 30},${90 + Math.random() * 30},${0.08 + Math.random() * 0.12})`;
-      g.beginPath(); g.arc(256 + Math.cos(t) * r, 256 + Math.sin(t) * r, 1 + Math.random() * 3, 0, Math.PI * 2); g.fill();
+    g.lineCap = "round";
+    for (let k = 0; k < 7; k++) {
+      g.strokeStyle = `rgba(238,234,214,${0.25 + Math.random() * 0.35})`;
+      g.lineWidth = 6 + Math.random() * 18;
+      g.beginPath();
+      const a0 = Math.random() * Math.PI * 2;
+      for (let t = 0; t <= 1; t += 0.05) {
+        const r = 40 + t * 180, a = a0 + t * 3.2;
+        const x = 256 + Math.cos(a) * r, y = 256 + Math.sin(a) * r;
+        if (t === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
     }
-    const edge = g.createRadialGradient(256, 256, 200, 256, 256, 256);
-    edge.addColorStop(0, "rgba(0,0,0,0)"); edge.addColorStop(1, "rgba(30,50,10,0.35)");
-    g.fillStyle = edge; g.fillRect(0, 0, 512, 512);
   });
-  const liquid = new THREE.Mesh(new THREE.CircleGeometry(0.565, 64), new THREE.MeshStandardMaterial({ map: latte, roughness: 0.35 }));
-  liquid.position.z = 0.05 + 0.6;
+  const liquid = new THREE.Mesh(new THREE.CircleGeometry(0.47, 64), new THREE.MeshStandardMaterial({ map: surfTex, roughness: 0.3 }));
+  liquid.position.z = base + 0.04 + H * fill + 0.002;
   group.add(liquid);
+  const iceMat = withEnv(
+    new THREE.MeshStandardMaterial({ color: 0xeef6f8, roughness: 0.08, transparent: true, opacity: 0.7 }),
+    env, 1.3
+  );
+  const ice: [number, number, number][] = [[-0.14, 0.12, 0.4], [0.16, 0.06, -0.3], [0.0, -0.18, 0.9], [0.2, -0.2, 0.2]];
+  for (const [x, y, rz] of ice) {
+    const cube = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.2, 0.17, 2, 0.035), iceMat);
+    cube.position.set(x, y, 0.04);
+    cube.rotation.set(0.25, -0.2, rz);
+    liquid.add(cube); // floats (and swirls) with the drink
+  }
+
+  // Paper straw
+  const straw = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 1.3, 16, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xf5efe2, roughness: 0.7, side: THREE.DoubleSide })
+  );
+  straw.rotation.set(Math.PI / 2 - 0.35, 0, 0.6);
+  straw.position.set(0.12, 0.2, base + 0.75);
+  group.add(straw);
 
   shadowed(group);
   liquid.castShadow = false;
+  glass.castShadow = false;
   return { group, liquid };
 }
 
@@ -1159,72 +1177,33 @@ export function buildGlobe(env: Env) {
 /* ---------------------------------------------------------------- */
 /* Journal cover: black leather with a silver cybersigilism emboss  */
 /* ---------------------------------------------------------------- */
-export function createCybersigilJournalTexture() {
+/** Plain black leather journal cover: fine grain, a stitched border and a small name stamp. */
+export function createLeatherJournalTexture() {
   const W = 1024, H = 1490;
   return canvasTex(W, H, (g) => {
-    // leather
     const base = g.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 900);
     base.addColorStop(0, "#1a1512"); base.addColorStop(1, "#080605");
     g.fillStyle = base; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 26000; i++) {
-      const v = Math.random();
-      g.fillStyle = v > 0.5 ? `rgba(255,240,220,${Math.random() * 0.035})` : `rgba(0,0,0,${Math.random() * 0.25})`;
-      const r = Math.random() * 2.2 + 0.4;
-      g.beginPath(); g.arc(Math.random() * W, Math.random() * H, r, 0, Math.PI * 2); g.fill();
+    // leather grain: one small noise tile, repeated
+    const tile = document.createElement("canvas"); tile.width = tile.height = 256;
+    const tg = tile.getContext("2d")!;
+    const img = tg.createImageData(256, 256);
+    for (let p = 0; p < img.data.length; p += 4) {
+      const r = Math.random();
+      if (r > 0.35) continue;
+      const light = r < 0.12;
+      img.data[p] = img.data[p + 1] = light ? 240 : 0; img.data[p + 2] = light ? 220 : 0;
+      img.data[p + 3] = Math.random() * (light ? 22 : 70);
     }
+    tg.putImageData(img, 0, 0);
+    g.fillStyle = g.createPattern(tile, "repeat")!; g.fillRect(0, 0, W, H);
     // stitched border
     g.strokeStyle = "rgba(180,150,120,0.55)"; g.lineWidth = 3; g.setLineDash([14, 10]);
     g.strokeRect(42, 42, W - 84, H - 84);
     g.setLineDash([]);
-
-    // A tapered thorn stroke from (x0,y0) curving through c to a sharp tip at (x1,y1)
-    const thorn = (x0: number, y0: number, cx: number, cy: number, x1: number, y1: number, w: number) => {
-      const nx = -(cy - y0), ny = cx - x0, len = Math.hypot(nx, ny) || 1;
-      const ox = (nx / len) * w, oy = (ny / len) * w;
-      g.beginPath();
-      g.moveTo(x0 + ox, y0 + oy);
-      g.quadraticCurveTo(cx + ox * 0.6, cy + oy * 0.6, x1, y1);
-      g.quadraticCurveTo(cx - ox * 0.6, cy - oy * 0.6, x0 - ox, y0 - oy);
-      g.closePath();
-      g.fill();
-    };
-    const C = W / 2;
-    const motif = () => {
-      // central blade
-      g.beginPath();
-      g.moveTo(C, 230); g.quadraticCurveTo(C + 26, 720, C, 1260); g.quadraticCurveTo(C - 26, 720, C, 230);
-      g.fill();
-      // mirrored thorns
-      const strokes: [number, number, number, number, number, number, number][] = [
-        [C, 400, C + 120, 360, C + 250, 240, 20],
-        [C + 70, 380, C + 110, 300, C + 90, 210, 9],
-        [C, 520, C + 190, 560, C + 310, 460, 17],
-        [C + 210, 545, C + 260, 600, C + 330, 590, 8],
-        [C, 690, C + 230, 640, C + 360, 760, 19],
-        [C + 250, 680, C + 290, 620, C + 270, 560, 8],
-        [C, 760, C + 120, 860, C + 180, 1010, 15],
-        [C + 120, 860, C + 230, 880, C + 300, 960, 9],
-        [C, 960, C + 170, 990, C + 280, 1120, 16],
-        [C, 1110, C + 80, 1190, C + 96, 1330, 11],
-        [C + 30, 300, C + 60, 250, C + 40, 180, 7],
-      ];
-      for (const s of strokes) {
-        thorn(...s);
-        thorn(2 * C - s[0], s[1], 2 * C - s[2], s[3], 2 * C - s[4], s[5], s[6]);
-      }
-      // pointed oval halo around the centre
-      g.lineWidth = 6;
-      g.beginPath();
-      g.moveTo(C, 560); g.bezierCurveTo(C + 150, 620, C + 150, 820, C, 900); g.bezierCurveTo(C - 150, 820, C - 150, 620, C, 560);
-      g.stroke();
-    };
-    // debossed shadow, then the silver inlay on top
-    g.save(); g.translate(4, 5); g.fillStyle = "rgba(0,0,0,0.6)"; g.strokeStyle = "rgba(0,0,0,0.6)"; motif(); g.restore();
-    const silver = g.createLinearGradient(0, 200, W, 1300);
-    silver.addColorStop(0, "#f2f2f5"); silver.addColorStop(0.45, "#9a9aa3"); silver.addColorStop(0.7, "#e4e4ea"); silver.addColorStop(1, "#7d7d86");
-    g.fillStyle = silver; g.strokeStyle = silver; motif();
-    // small name stamp
-    g.fillStyle = "rgba(220,220,228,0.75)"; g.font = "500 34px 'JetBrains Mono', monospace"; g.textAlign = "center";
-    g.fillText("M Y R I E L L E", C, H - 120);
+    // small debossed name stamp
+    g.font = "500 34px 'JetBrains Mono', monospace"; g.textAlign = "center";
+    g.fillStyle = "rgba(0,0,0,0.6)"; g.fillText("M Y R I E L L E", W / 2 + 2, H - 118);
+    g.fillStyle = "rgba(200,190,175,0.55)"; g.fillText("M Y R I E L L E", W / 2, H - 120);
   });
 }

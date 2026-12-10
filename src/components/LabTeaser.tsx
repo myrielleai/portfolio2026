@@ -4,10 +4,14 @@ import { Mail, Maximize2, Minimize2 } from "lucide-react";
 import { playClickSound, playHoverSound } from "../utils/audio";
 import WebGLBoundary from "./WebGLBoundary";
 
-// The 3D desk is heavy — load its code only when the section gets close to the screen
-const WorkbenchCanvas = lazy(() => import("./workbench/WorkbenchCanvas"));
+// The 3D desk's code is fetched early (in the background, while the intro plays) and the scene is
+// built in the first quiet moment after that, so it's ready before anyone scrolls down to it
+const loadWorkbench = () => import("./workbench/WorkbenchCanvas");
+const WorkbenchCanvas = lazy(loadWorkbench);
 
 interface LabTeaserProps {
+  /** true once the intro preloader has finished */
+  ready?: boolean;
   onEnterLab?: () => void;
   onExitLab?: () => void;
 }
@@ -15,7 +19,7 @@ interface LabTeaserProps {
 type LenisLike = { stop: () => void; start: () => void };
 const getLenis = () => (window as unknown as { lenis?: LenisLike }).lenis;
 
-export default function LabTeaser({ onEnterLab }: LabTeaserProps) {
+export default function LabTeaser({ ready = true, onEnterLab }: LabTeaserProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [shouldMount, setShouldMount] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -43,22 +47,28 @@ export default function LabTeaser({ onEnterLab }: LabTeaserProps) {
     return () => io.disconnect();
   }, [shouldMount]);
 
-  // Build the 3D desk ahead of time, in a quiet moment after the intro, instead of in the middle
-  // of a scroll (setting it up takes a few hundred ms, which shows as a stutter)
+  // Start downloading the desk's code right away; it doesn't run until it's mounted
   useEffect(() => {
-    if (shouldMount) return;
+    const t = window.setTimeout(() => { loadWorkbench().catch(() => {}); }, 300);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  // Build the 3D desk ahead of time, in a quiet moment after the intro, instead of in the middle
+  // of a scroll (setting it up takes a moment, which would show as a stutter)
+  useEffect(() => {
+    if (shouldMount || !ready) return;
     type IdleWin = { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
     const w = window as unknown as IdleWin;
     let idleId: number | undefined;
     const timer = window.setTimeout(() => {
-      if (w.requestIdleCallback) idleId = w.requestIdleCallback(() => setShouldMount(true), { timeout: 3000 });
+      if (w.requestIdleCallback) idleId = w.requestIdleCallback(() => setShouldMount(true), { timeout: 1000 });
       else setShouldMount(true);
-    }, 3500);
+    }, 700); // just after the preloader hands over to the hero
     return () => {
       window.clearTimeout(timer);
       if (idleId !== undefined) w.cancelIdleCallback?.(idleId);
     };
-  }, [shouldMount]);
+  }, [shouldMount, ready]);
 
   // Deliver the notification a moment after the desk scrolls into view
   useEffect(() => {

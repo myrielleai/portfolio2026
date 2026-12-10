@@ -221,6 +221,7 @@ export default function App() {
               <GithubActivity />
               <Certifications />
               <LabTeaser
+                ready={loadingComplete}
                 onEnterLab={() => {
                   window.history.pushState({}, "", "/lab");
                 }}
