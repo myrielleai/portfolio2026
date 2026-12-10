@@ -469,5 +469,19 @@ html:not(.intro-done) .gic-rise { animation-play-state: paused; }
 
 /* the preloader's point of light breathes softly while the count climbs */
 .preloader-breathe { animation: pl-breathe 2.4s ease-in-out infinite; }
+/* Preloader spark: fine rays that fade out at their tips, twinkling around a fixed point */
+.spark { animation: spark-twinkle 1.8s ease-in-out infinite; }
+.spark-ray {
+  position: absolute;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255,236,218,0.95) 50%, transparent);
+}
+.spark-ray-v { background: linear-gradient(180deg, transparent, rgba(255,236,218,0.95) 50%, transparent); }
+.spark-ray-diag { opacity: 0.55; }
+@keyframes spark-twinkle {
+  0%, 100% { filter: brightness(1); transform: rotate(0deg); }
+  35% { filter: brightness(1.45); }
+  55% { filter: brightness(0.85); transform: rotate(8deg); }
+}
 @keyframes pl-breathe { 50% { filter: brightness(1.3); } }
-@media (prefers-reduced-motion: reduce) { .preloader-breathe { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .preloader-breathe, .spark { animation: none; } }

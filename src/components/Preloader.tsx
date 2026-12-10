@@ -20,15 +20,11 @@ const MIN_MS = 1300; // never flashes by faster than this, even from cache
 const MAX_MS = 9000; // never holds the visitor longer than this, even on a bad connection
 
 // The hero is one warm light in the dark, so the preloader is the moment the light comes on:
-// a dark screen (the photo's own black) with a small point of light that grows with the count,
-// sitting exactly where the hero's galaxy will be. At 100 the dark fades and the point hands
-// over to the galaxy, while the count in the lower left gives way to the hero title.
+// a dark screen (the photo's own black) with a small spark, sitting exactly where the hero's
+// galaxy will be. The spark never grows; it brightens with the count and twinkles. At 100 it
+// flashes once, the dark fades to the hero, and the count gives way to the hero title.
 const DARK = "#161419";
-const FLOOD_MS = 850; // how long the light takes to swell over the whole screen
-
-// the glow's full width: its solid middle (55% of the radius) must reach every corner of the screen
-const floodSize = (p: { x: number; y: number }) =>
-  (2 * (Math.hypot(Math.max(p.x, window.innerWidth - p.x), Math.max(p.y, window.innerHeight - p.y)) + 24)) / 0.55;
+const FLASH_MS = 520; // the spark's last flash before the dark fades
 
 export default function Preloader({ onComplete }: PreloaderProps) {
   // the count lives in a ref and is painted straight onto the elements each frame, so the
@@ -49,14 +45,9 @@ export default function Preloader({ onComplete }: PreloaderProps) {
     const k = progress / 100;
     const grow = 1 - Math.pow(1 - k, 2); // quick at first, settling as it nears full
     if (countRef.current) countRef.current.textContent = String(progress).padStart(2, "0");
-    if (coreRef.current) {
-      coreRef.current.style.transform = `translate(-50%, -50%) scale(${0.25 + 0.75 * grow})`;
-      coreRef.current.style.opacity = String(0.35 + 0.65 * grow);
-    }
-    if (haloRef.current) {
-      haloRef.current.style.transform = `translate(-50%, -50%) scale(${0.15 + 0.85 * grow})`;
-      haloRef.current.style.opacity = String(0.15 + 0.85 * grow);
-    }
+    // the spark keeps its size; only its brightness follows the count
+    if (coreRef.current) coreRef.current.style.opacity = String(0.4 + 0.6 * grow);
+    if (haloRef.current) haloRef.current.style.opacity = String(0.2 + 0.8 * grow);
     if (barRef.current) barRef.current.style.transform = `scaleX(${k})`;
   }, []);
   useLayoutEffect(() => paint(progressRef.current), [point, paint]);
@@ -113,15 +104,14 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         paint(pct);
       }
       if (shown >= 100) {
-        // hold on 100 for a beat, then the light swells until it fills the screen, and the white
-        // fades away to reveal the hero (its title starts rising as the white lifts)
+        // hold on 100 for a beat, then the spark flashes once and the dark fades to the hero
         finishTimer = window.setTimeout(() => {
           setLeaving(true);
           finishTimer = window.setTimeout(() => {
             setIntroPhase("done");
             setIsComplete(true);
             doneRef.current();
-          }, FLOOD_MS);
+          }, FLASH_MS);
         }, 220);
         return;
       }
@@ -178,61 +168,45 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           role="img"
           aria-label={`${portfolioData.name}, loading`}
         >
-          {/* The light: a warm halo with an ivory core, on the galaxy's spot */}
+          {/* The spark, on the galaxy's spot: a small warm glow, an ivory point and four fine rays
+              that twinkle. It stays the same size; at 100 it flashes once (brighter, not bigger). */}
           {point && (
             <motion.div
-              className="absolute inset-0 pointer-events-none"
-              style={{ transformOrigin: `${point.x}px ${point.y}px` }}
+              className="absolute pointer-events-none"
+              style={{ left: point.x, top: point.y, width: 0, height: 0 }}
+              animate={leaving ? { filter: ["brightness(1)", "brightness(2.2)", "brightness(1)"] } : { filter: "brightness(1)" }}
+              transition={{ duration: FLASH_MS / 1000, ease: "easeOut" }}
             >
               <div
                 ref={haloRef}
-                className="absolute rounded-full will-change-transform"
+                className="absolute rounded-full"
                 style={{
-                  left: point.x,
-                  top: point.y,
-                  width: "min(90vmin, 900px)",
-                  height: "min(90vmin, 900px)",
-                  background:
-                    "radial-gradient(circle, rgba(255,190,130,0.22) 0%, rgba(214,140,90,0.10) 25%, rgba(150,80,50,0.04) 45%, rgba(150,80,50,0.015) 58%, transparent 70%)",
-                  transform: "translate(-50%, -50%) scale(0.15)",
-                  opacity: 0.15,
+                  left: -70,
+                  top: -70,
+                  width: 140,
+                  height: 140,
+                  background: "radial-gradient(circle, rgba(255,196,140,0.32) 0%, rgba(230,150,95,0.12) 35%, transparent 70%)",
+                  opacity: 0.2,
                 }}
               />
-              <div
-                ref={coreRef}
-                className="absolute rounded-full will-change-transform preloader-breathe"
-                style={{
-                  left: point.x,
-                  top: point.y,
-                  width: 64,
-                  height: 64,
-                  background:
-                    "radial-gradient(circle, #ffffff 0%, #fbe9dc 22%, rgba(242,201,174,0.55) 42%, transparent 70%)",
-                  transform: "translate(-50%, -50%) scale(0.25)",
-                  opacity: 0.35,
-                }}
-              />
+              <div ref={coreRef} className="absolute spark" style={{ left: 0, top: 0, opacity: 0.4 }}>
+                <span className="spark-ray" style={{ width: 92, height: 1.5, left: -46, top: -0.75 }} />
+                <span className="spark-ray spark-ray-v" style={{ width: 1.5, height: 92, left: -0.75, top: -46 }} />
+                <span className="spark-ray spark-ray-diag" style={{ width: 38, height: 1, left: -19, top: -0.5, transform: "rotate(45deg)" }} />
+                <span className="spark-ray spark-ray-diag" style={{ width: 38, height: 1, left: -19, top: -0.5, transform: "rotate(-45deg)" }} />
+                <span
+                  className="absolute rounded-full"
+                  style={{
+                    left: -7,
+                    top: -7,
+                    width: 14,
+                    height: 14,
+                    background: "radial-gradient(circle, #ffffff 0%, #fff4ea 35%, rgba(242,201,174,0.6) 60%, transparent 100%)",
+                    boxShadow: "0 0 10px 3px rgba(255,214,180,0.6)",
+                  }}
+                />
+              </div>
             </motion.div>
-          )}
-
-          {/* At 100 the light swells from its spot until it covers the whole screen. It's a soft
-              radial glow (solid in the middle, feathered at the rim) scaled up, so its edge stays
-              blurred the whole way out instead of reading as a hard disc. */}
-          {point && (
-            <motion.div
-              className="absolute pointer-events-none rounded-full will-change-transform"
-              style={{
-                left: point.x - floodSize(point) / 2,
-                top: point.y - floodSize(point) / 2,
-                width: floodSize(point),
-                height: floodSize(point),
-                background:
-                  "radial-gradient(circle closest-side, #fff9f3 0%, #fff6ee 55%, rgba(252,236,222,0.7) 70%, rgba(246,214,192,0.25) 85%, rgba(246,214,192,0) 100%)",
-              }}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={leaving ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
-              transition={{ duration: leaving ? FLOOD_MS / 1000 : 0, ease: [0.7, 0, 0.25, 1], opacity: { duration: 0.2 } }}
-            />
           )}
 
           {/* The count, in the hero title's spot in the lower left; it gives way to the title */}

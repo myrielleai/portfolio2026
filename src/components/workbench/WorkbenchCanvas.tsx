@@ -36,7 +36,7 @@ const ALIAS: Record<string, string> = {
   journal: "journal",
   coffeeMug: "matcha", matcha: "matcha", matchaMug: "matcha", mug: "matcha", cup: "matcha",
   phone: "phone", ipad: "phone", tablet: "phone",
-  pencil: "pencil",
+  pencil: "pencil", pencilCase: "pencil",
   stickyNotes: "stickyNotes",
   earbuds: "earbuds", airpods: "earbuds", airpod: "earbuds", headphone: "earbuds", headphones: "earbuds",
   scissors: "scissors", scissor: "scissors",
@@ -76,29 +76,30 @@ const FOUND_KEY = "workbench-found";
 
 // Desk arrangement: [x, y, rotationZ] in desk units. Nothing overlaps; the strip below the mat stays clear for dialogues.
 const DESK_LAYOUT: Record<string, [number, number, number]> = {
-  // On the mat (centre line y = -0.45): journal · laptop, with the pencil case standing upright
-  // just past the mat's right end
-  macbook: [0.0, -0.35, 0],
-  books: [-4.33, -0.52, 0],
-  journal: [-4.2, -0.45, 0],
-  // pencils sit in the upright case at (7.25, -0.45)
-  pencil: [7.03, -0.65, 3.142],
-  pencil2: [7.25, -0.65, 3.142],
-  pen: [7.48, -0.58, 3.142],
-  // Top row (y ≈ 3.5), left to right
-  plant: [-6.85, 3.45, 0], // golden pothos
-  rubiks: [-4.5, 3.45, 0],
-  stickyNotes: [-1.9, 3.6, 0],
-  miata: [0.6, 3.5, 0],
-  lamp: [3.3, 3.45, 0], // mushroom lamp
-  globe: [6.5, 3.55, 0],
-  // Bottom row (y ≈ -3.95); the middle stays clear for the dialogues
-  phone: [-7.4, -3.7, 0], // portrait
-  earbuds: [-5.75, -3.95, 0],
-  cat: [-2.95, -3.98, 0],
-  mug: [3.1, -3.95, 0], // matcha
-  jewelry: [5.8, -3.95, 0],
+  // On the mat (centre line y = -0.45): phone · open laptop · journal stack
+  phone: [-5.3, 0.04, 0], // portrait
+  macbook: [-0.09, -0.3, 0],
+  books: [4.7, -0.21, 0],
+  journal: [4.83, -0.14, 0],
+  // pencils sit in the upright pencil case at PENCIL_CASE (beside the mat's right end)
+  pencil: [7.09, -0.57, 3.142],
+  pencil2: [7.31, -0.57, 3.142],
+  pen: [7.54, -0.5, 3.142],
+  // Top row, left to right
+  plant: [-6.84, 3.44, 0], // golden pothos
+  miata: [-3.7, 3.52, 0],
+  jewelry: [1.63, 3.7, 0],
+  lamp: [4.08, 3.76, 0], // mushroom lamp
+  globe: [6.28, 3.77, 0],
+  rubiks: [7.91, 2.56, 0],
+  // Left edge, off the mat
+  stickyNotes: [-7.51, 0.61, 0],
+  earbuds: [-7.55, -1.2, 0],
+  // Bottom
+  cat: [-3.54, -2.47, 0],
+  mug: [3.57, -3.43, 0], // iced matcha
 };
+const PENCIL_CASE: [number, number] = [7.31, -0.37];
 
 // Real sizes, at 1 scene unit = 6 cm: table 120 × 60 cm, desk mat 80 × 30 cm
 const CM = 1 / 6;
@@ -218,7 +219,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
     const aspect = container.clientWidth / container.clientHeight;
     // Frustum half-height; grows on narrow/portrait frames so the whole desk still fits the width
     // Half-height of the view: just over the table's depth, wider on narrow frames so the props fit
-    const fitD = (a: number) => Math.max(TABLE_D / 2 - 0.05, 8.2 / a);
+    const fitD = (a: number) => Math.max(TABLE_D / 2 - 0.05, 8.7 / a);
     let d = fitD(aspect);
     const camera = new THREE.OrthographicCamera(
       -d * aspect, d * aspect, d, -d, 0.1, 100
@@ -547,17 +548,22 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
 
         // Pencils live in a frosted pencil case; the blue pencil can be taken out
         const pencilCase = buildPencilCase(envTex);
-        pencilCase.position.set(7.25, -0.45, 0);
+        pencilCase.position.set(PENCIL_CASE[0], PENCIL_CASE[1], 0);
+        pencilCase.name = "pencilCase"; // draggable; the pencils inside travel with it
         pencilCase.rotation.z = Math.PI / 2; // standing upright beside the printout
         handles.deskGroup.add(pencilCase);
         for (const k of ["pencil", "pencil2", "pen"] as const) {
           const o = targets[k];
           if (o) o.position.z = 0.07;
         }
+        // The graphite pencil and the pen ride inside the case (the blue pencil can be taken out,
+        // so it stays separate and is carried along while the case is dragged)
+        for (const k of ["pencil2", "pen"] as const) { const o = targets[k]; if (o) pencilCase.attach(o); }
+        handles.pencilGroup.userData.caseGroup = pencilCase;
         // The journal and the two notebooks under it move as one stack
         if (targets.books) handles.journalGroup.attach(targets.books);
         handles.pencilGroup.userData.home = new THREE.Vector2(L.pencil[0], L.pencil[1]);
-        handles.pencilGroup.userData.outPos = new THREE.Vector2(5.6, -0.6); // taken out, lying on the mat beside the case
+        handles.pencilGroup.userData.outPos = new THREE.Vector2(6.2, -2.4); // taken out, lying at the mat's corner
 
         swapIn(handles.earbudsGroup, buildAirpods(envTex));
 
@@ -583,6 +589,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
 
     // Map object names to top-level object groups
     const nameToObjectMap: Record<string, THREE.Object3D> = {
+      pencilCase: handles.pencilGroup.userData.caseGroup as THREE.Object3D,
       macbook: handles.macbookGroup,
       keyboard: handles.macbookGroup,
       journal: handles.journalGroup,
@@ -657,6 +664,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
 
 
     const defaultZMap: Record<string, number> = {
+      pencilCase: 0,
       journal: 0.45,
       pictureFrame: 0.04,
       frame: 0.04,
@@ -705,6 +713,21 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
       toyMiata: 0.05,
       toyCar: 0.05,
       car: 0.05
+    };
+
+    // Dragging the pencil case: the blue pencil (if it's in the case) and its home spot move along
+    const caseLast = new THREE.Vector2(PENCIL_CASE[0], PENCIL_CASE[1]);
+    const carryPencilWithCase = () => {
+      const pc = handles.pencilGroup.userData.caseGroup as THREE.Object3D | undefined;
+      if (!pc) return;
+      const dx = pc.position.x - caseLast.x, dy = pc.position.y - caseLast.y;
+      caseLast.set(pc.position.x, pc.position.y);
+      const pg = handles.pencilGroup;
+      const home = pg.userData.home as THREE.Vector2 | undefined;
+      const out = pg.userData.outPos as THREE.Vector2 | undefined;
+      if (!pg.userData.isOut) { pg.position.x += dx; pg.position.y += dy; }
+      home?.set(home.x + dx, home.y + dy);
+      out?.set(out.x + dx, out.y + dy);
     };
 
     // Helper: Convert pointer NDC to desk world space (X, Y)
@@ -789,6 +812,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         // keep things on the table
         draggedObject.position.x = THREE.MathUtils.clamp(worldMouse.x - dragOffset.x, -TABLE_W / 2 + 0.6, TABLE_W / 2 - 0.6);
         draggedObject.position.y = THREE.MathUtils.clamp(worldMouse.y - dragOffset.y, -TABLE_D / 2 + 0.6, TABLE_D / 2 - 0.6);
+        if (draggedObjectName === "pencilCase") carryPencilWithCase();
         return;
       }
 
@@ -909,7 +933,7 @@ export default function WorkbenchCanvas({ onEnterLab, onBeforeNavigate }: Workbe
         setIsMatchaOpen(true);
       } else if (objName === "phone" || objName === "ipad" || objName === "tablet") {
         setIsPhoneOpen(true);
-      } else if (objName === "pencil") {
+      } else if (objName === "pencil" || objName === "pencilCase") {
         const pg = handles.pencilGroup;
         pg.userData.isOut = !pg.userData.isOut;
         pg.userData.slideTo = pg.userData.isOut ? pg.userData.outPos : pg.userData.home;

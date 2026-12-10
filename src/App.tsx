@@ -219,13 +219,13 @@ export default function App() {
               <About />
               <Projects />
               <GithubActivity />
-              <Certifications />
               <LabTeaser
                 ready={loadingComplete}
                 onEnterLab={() => {
                   window.history.pushState({}, "", "/lab");
                 }}
               />
+              <Certifications />
               <Capabilities />
               <ContactSection />
             </main>
